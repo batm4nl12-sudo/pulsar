@@ -1,6 +1,12 @@
 package io.github.probably_oxy.drift.audio
 
 import android.content.Context
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
@@ -51,6 +57,12 @@ class PlaybackService : MediaSessionService() {
      *  [TIMER_INACTIVE] when no timer runs. */
     private var timerEndsAt = TIMER_INACTIVE
     private var outputMode = OutputMode.SPEAKER
+    private var lastPhones: Boolean? = null
+    private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    private val deviceCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = syncOutputToDevices()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = syncOutputToDevices()
+    }
 
     private val prefs by lazy { getSharedPreferences("drift_settings", Context.MODE_PRIVATE) }
 
@@ -88,12 +100,14 @@ class PlaybackService : MediaSessionService() {
         outputMode = OutputMode.fromName(prefs.getString(PREF_OUTPUT_MODE, null))
         engine.setOutputMode(outputMode)
         publishExtras()
+        audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
         mediaSession
 
     override fun onDestroy() {
+        audioManager.unregisterAudioDeviceCallback(deviceCallback)
         sleepTimer?.cancel()
         sleepTimer = null
         mediaSession?.run {
@@ -182,6 +196,23 @@ class PlaybackService : MediaSessionService() {
                 add("timer ${(remainingMs + 59_000) / 60_000}m")
             }
         }.joinToString(" · ")
+    }
+
+    /** Headphones/BT/USB audio plugged in -> PHONES, otherwise SPEAKER. Runs only when that
+     *  state changes, so a manual choice stays until the next plug/unplug. */
+    private fun syncOutputToDevices() {
+        val phones = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
+            when (it.type) {
+                AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+                AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO,
+                AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_HEARING_AID -> true
+                else -> Build.VERSION.SDK_INT >= 31 && it.type == AudioDeviceInfo.TYPE_BLE_HEADSET
+            }
+        }
+        if (phones == lastPhones) return
+        lastPhones = phones
+        val target = if (phones) OutputMode.PHONES else OutputMode.SPEAKER
+        if (outputMode != target) setOutputMode(target)
     }
 
     private fun setOutputMode(mode: OutputMode) {
