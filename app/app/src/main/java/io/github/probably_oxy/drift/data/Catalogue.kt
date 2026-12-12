@@ -210,21 +210,21 @@ object Catalogue {
             description = "Flat full-spectrum hiss",
             type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 2,
-            gainTrim = 1f,
+            gainTrim = 1.9f,
         ),
         Sound(
             id = "pinknoise", name = "Pink Noise",
             description = "Softer, tilted toward the low end",
             type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 2,
-            gainTrim = 1f,
+            gainTrim = 2.0f,
         ),
         Sound(
             id = "brownnoise", name = "Brown Noise",
             description = "Deep rumble, no high hiss",
             type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 2,
-            gainTrim = 1f,
+            gainTrim = 2.2f,
         ),
 
     )
