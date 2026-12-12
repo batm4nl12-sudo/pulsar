@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.batm4n12_sudo.pulsar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "0.6.6-pulsar"
+        versionCode = 24
+        versionName = "0.6.7-pulsar"
     }
 
     signingConfigs {

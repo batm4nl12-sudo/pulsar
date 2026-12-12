@@ -261,6 +261,20 @@ object Catalogue {
             segmentCount = 1,
             gainTrim = 1f,
         ),
+        Sound(
+            id = "isoBeta", name = "Pulse · Energy",
+            description = "Isochronic 18 Hz beta pulses for alertness and drive. Works on speakers too.",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "reactorHum", name = "Reactor Hum",
+            description = "Warm, slowly pulsing low drone. A steady bed for any mix.",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
 
     )
 

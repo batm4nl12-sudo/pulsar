@@ -52,6 +52,8 @@ object AudioFiles {
         "binAlpha" to listOf(R.raw.aud_binalpha_0),
         "binBeta" to listOf(R.raw.aud_binbeta_0),
         "binGamma" to listOf(R.raw.aud_bingamma_0),
+        "isoBeta" to listOf(R.raw.aud_isobeta_0),
+        "reactorHum" to listOf(R.raw.aud_reactorhum_0),
 
     )
 
