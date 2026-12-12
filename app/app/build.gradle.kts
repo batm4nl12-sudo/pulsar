@@ -10,11 +10,11 @@ android {
 
 
     defaultConfig {
-        applicationId = "io.github.probably_oxy.drift"
+        applicationId = "io.github.batm4n12_sudo.pulsar"
         minSdk = 26
         targetSdk = 36
         versionCode = 17
-        versionName = "0.6.0"
+        versionName = "0.6.0-pulsar"
     }
 
     buildTypes {

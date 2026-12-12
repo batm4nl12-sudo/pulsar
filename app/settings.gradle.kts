@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Drift"
+rootProject.name = "Pulsar"
 include(":app")
  
