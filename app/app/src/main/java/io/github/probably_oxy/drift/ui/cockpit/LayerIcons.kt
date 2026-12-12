@@ -101,6 +101,21 @@ internal class IconScope(
 
 private typealias IconDrawer = IconScope.() -> Unit
 
+/** [cycles] full sine cycles across the glyph, [amp] = peak height (24-unit space). */
+private fun IconScope.waves(cycles: Int, amp: Float) {
+    val w = 20f / (cycles * 2)
+    path {
+        moveTo24(2f, 12f)
+        var x = 2f
+        var up = true
+        repeat(cycles * 2) {
+            quadTo24(x + w / 2, if (up) 12f - amp * 2 else 12f + amp * 2, x + w, 12f)
+            x += w
+            up = !up
+        }
+    }
+}
+
 @Suppress("UNUSED_PARAMETER")
 private val ICON_DRAWERS: Map<String, IconDrawer> = mapOf(
 
@@ -201,6 +216,63 @@ private val ICON_DRAWERS: Map<String, IconDrawer> = mapOf(
         path { moveTo24(6f, 7f); quadTo24(2f, 13f, 6f, 19f) }
         path { moveTo24(18f, 7f); quadTo24(22f, 13f, 18f, 19f) }
     },
+
+    // Thunder — lightning bolt
+    "thunder" to {
+        path {
+            moveTo24(13f, 2f); lineTo24(6f, 13f); lineTo24(12f, 13f)
+            lineTo24(10f, 22f); lineTo24(19f, 10f); lineTo24(13f, 10f); close()
+        }
+    },
+
+    // Life Support — ring with a cross
+    "lifesupport" to {
+        circle(12f, 12f, 9f)
+        line(12f, 7f, 12f, 17f)
+        line(7f, 12f, 17f, 12f)
+    },
+
+    // White noise — dense, irregular ticks
+    "whitenoise" to {
+        line(3f, 10f, 3f, 14f)
+        line(6f, 6f, 6f, 18f)
+        line(9f, 9f, 9f, 15f)
+        line(12f, 4f, 12f, 20f)
+        line(15f, 8f, 15f, 16f)
+        line(18f, 5f, 18f, 19f)
+        line(21f, 10f, 21f, 14f)
+    },
+
+    // Pink noise — bars falling off toward the highs (1/f)
+    "pinknoise" to {
+        line(4f, 3f, 4f, 21f)
+        line(8f, 6f, 8f, 18f)
+        line(12f, 8.5f, 12f, 15.5f)
+        line(16f, 10f, 16f, 14f)
+        line(20f, 11f, 20f, 13f)
+    },
+
+    // Brown noise — one slow, heavy swell over a floor line
+    "brownnoise" to {
+        path { moveTo24(2f, 15f); quadTo24(7f, 3f, 12f, 13f); quadTo24(17f, 21f, 22f, 8f) }
+        line(2f, 21f, 22f, 21f)
+    },
+
+    // Reactor Hum — hexagonal core
+    "reactorHum" to {
+        path {
+            moveTo24(21f, 12f); lineTo24(16.5f, 19.8f); lineTo24(7.5f, 19.8f)
+            lineTo24(3f, 12f); lineTo24(7.5f, 4.2f); lineTo24(16.5f, 4.2f); close()
+        }
+        circle(12f, 12f, 2.5f, fill = true)
+    },
+
+    // Brain-wave bands — sine glyphs, more cycles = higher frequency
+    "binDelta" to { waves(1, 7f) },
+    "binTheta" to { waves(2, 7f) },
+    "binAlpha" to { waves(3, 6f) },
+    "binBeta" to { waves(4, 5f) },
+    "binGamma" to { waves(6, 4f) },
 
     // fallback — gentle double wave
     "_default" to {
