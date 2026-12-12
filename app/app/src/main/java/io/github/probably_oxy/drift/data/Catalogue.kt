@@ -204,6 +204,29 @@ object Catalogue {
             defaultVariantId = "normal",
             gainTrim = 0.794f, // measured -17.5 LUFS avg
         ),
+        // -- SYN: noise beds -------------------------------------------
+        Sound(
+            id = "whitenoise", name = "White Noise",
+            description = "Flat full-spectrum hiss",
+            type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 2,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "pinknoise", name = "Pink Noise",
+            description = "Softer, tilted toward the low end",
+            type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 2,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "brownnoise", name = "Brown Noise",
+            description = "Deep rumble, no high hiss",
+            type = SoundType.REC, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 2,
+            gainTrim = 1f,
+        ),
+
     )
 
     fun byId(id: String): Sound? = sounds.find { it.id == id }
