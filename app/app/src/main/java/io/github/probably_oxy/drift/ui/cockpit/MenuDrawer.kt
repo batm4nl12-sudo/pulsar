@@ -233,7 +233,7 @@ private fun RootMenu(
     MenuItem("SETTINGS") { onOpen(MenuView.SETTINGS) }
 
     Spacer(Modifier.height(28.dp))
-    Text("DRIFT // AUDIO", color = colors.greenFaint, fontFamily = ShareTechMono, fontSize = 11.sp, letterSpacing = 5.sp)
+    Text("PULSAR // AUDIO", color = colors.greenFaint, fontFamily = ShareTechMono, fontSize = 11.sp, letterSpacing = 5.sp)
     Spacer(Modifier.height(4.dp))
     Text("offline · no tracking · © 2026", color = colors.greenFaint, fontFamily = JetBrainsMono, fontSize = 9.sp)
 }
@@ -417,7 +417,7 @@ private fun SoundsView(
 ) {
     val colors = LocalDriftColors.current
     Text(
-        "Add audio from your phone. Files are copied into Drift and never leave this device.",
+        "Add audio from your phone. Files are copied into Pulsar and never leave this device.",
         color = colors.greenFaint,
         fontFamily = JetBrainsMono,
         fontSize = 10.sp,

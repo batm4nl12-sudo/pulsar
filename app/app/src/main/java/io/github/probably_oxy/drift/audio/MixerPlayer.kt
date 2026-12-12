@@ -52,7 +52,7 @@ class MixerPlayer(
         .setMediaItem(MediaItem.Builder().setMediaId("drift-mix").build())
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle("Drift")
+                .setTitle("Pulsar")
                 .setArtist(subtitle)
                 .apply { if (artwork != null) setArtworkData(artwork, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
                 .build(),

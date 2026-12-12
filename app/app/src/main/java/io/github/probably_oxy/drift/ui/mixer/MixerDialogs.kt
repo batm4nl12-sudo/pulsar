@@ -133,7 +133,7 @@ internal fun DeleteSoundDialog(name: String, onConfirm: () -> Unit, onDismiss: (
         title = { Text("DELETE SOUND", color = colors.red, fontFamily = ShareTechMono, fontSize = 14.sp, letterSpacing = 2.sp) },
         text = {
             Text(
-                "Remove \"$name\" and its copied audio from Drift? Presets using it will skip it.",
+                "Remove \"$name\" and its copied audio from Pulsar? Presets using it will skip it.",
                 color = colors.textDim,
                 fontFamily = JetBrainsMono,
                 fontSize = 12.sp,

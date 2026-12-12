@@ -83,7 +83,7 @@ internal fun Header(onMenu: () -> Unit) {
             IconMenu(colors.greenDim, size = 26.dp)
         }
         Text(
-            text = "DRIFT // AUDIO",
+            text = "PULSAR // AUDIO",
             color = colors.greenDim,
             fontFamily = ShareTechMono,
             fontSize = 15.sp,
