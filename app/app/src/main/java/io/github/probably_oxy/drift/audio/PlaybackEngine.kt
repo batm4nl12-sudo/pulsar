@@ -143,6 +143,22 @@ class PlaybackEngine(private val context: Context) {
         onStateChanged?.invoke()
     }
 
+    /** Swap an active layer's audio in place (same id): old fades out, new fades in; play/mute state kept. */
+    fun replaceLayer(source: FileSoundSource) {
+        val old = layers.remove(source.id) ?: return
+        val play = isPlaying
+        old.releaseWithFadeOut()
+        val layer: LayerPlayback =
+            if (mixEngine?.supports(source) == true && source.id !in undecodable) {
+                PcmLayer(mixEngine, source).also { it.setEqEnabled(eqEnabled) }
+            } else {
+                CrossfadeLayer(context, source, audioSessionId, eqEnabled)
+            }
+        layers[source.id] = layer
+        layer.start(play = play, volume = source.volume, master = masterGain())
+        onStateChanged?.invoke()
+    }
+
     fun removeLayer(id: String) {
         val layer = layers.remove(id) ?: return
         layer.releaseWithFadeOut() // ease out rather than hard-cutting a loud moment

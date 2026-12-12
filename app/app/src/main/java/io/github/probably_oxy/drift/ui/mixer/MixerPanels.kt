@@ -329,9 +329,9 @@ private fun OutputButton(mode: OutputMode, selected: Boolean, onClick: () -> Uni
 }
 
 private fun outputInfo(mode: OutputMode): String = when (mode) {
-    OutputMode.SPEAKER -> "▸ SPEAKER · phone loudspeaker — mono, full-range playback."
-    OutputMode.STEREO -> "▸ STEREO · external / cast stereo — wide L-R image."
-    OutputMode.PHONES -> "▸ PHONES · headphones — spatialised binaural mix."
+    OutputMode.SPEAKER -> "▸ SPEAKER · phone loudspeaker — bass-lifted voicing. Binaural cards play as isochronic pulses."
+    OutputMode.STEREO -> "▸ STEREO · flat output, no speaker voicing. Binaural cards play as isochronic pulses — pick this on headphones to hear isochronic."
+    OutputMode.PHONES -> "▸ PHONES · headphones — flat output. Binaural cards play true binaural beats."
 }
 
 private fun fmtDuration(ms: Long, colon: Boolean = true): String {

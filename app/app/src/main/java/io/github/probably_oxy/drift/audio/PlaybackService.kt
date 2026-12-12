@@ -216,8 +216,22 @@ class PlaybackService : MediaSessionService() {
         if (outputMode != target) setOutputMode(target)
     }
 
+    /** Live swap of binaural cards between binaural (PHONES) and isochronic (other modes). */
+    private fun swapBinaural() {
+        val ids = setOf("binDelta", "binTheta", "binAlpha", "binBeta", "binGamma")
+        engine.activeLayersSnapshot().filter { it.soundId in ids }.forEach { l ->
+            val sound = SoundLibrary.byId(l.soundId) ?: return@forEach
+            val src = AudioFiles.sourceFor(sound) ?: return@forEach
+            src.volume = l.volume
+            src.variantId = l.variantId
+            engine.replaceLayer(src)
+        }
+    }
+
     private fun setOutputMode(mode: OutputMode) {
+        val wasPhones = AudioFiles.headphones
         AudioFiles.headphones = mode == OutputMode.PHONES
+        if (wasPhones != AudioFiles.headphones) swapBinaural()
         outputMode = mode
         prefs.edit { putString(PREF_OUTPUT_MODE, mode.name) }
         engine.setOutputMode(mode)
