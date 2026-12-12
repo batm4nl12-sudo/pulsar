@@ -17,6 +17,18 @@ android {
         versionName = "0.6.0-pulsar"
     }
 
+    signingConfigs {
+        getByName("debug") {
+            val ks = System.getenv("PULSAR_KEYSTORE")
+            if (!ks.isNullOrEmpty()) {
+                storeFile = file(ks)
+                storePassword = System.getenv("PULSAR_STORE_PASSWORD")
+                keyAlias = System.getenv("PULSAR_KEY_ALIAS")
+                keyPassword = System.getenv("PULSAR_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {

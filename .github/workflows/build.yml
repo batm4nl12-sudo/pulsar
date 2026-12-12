@@ -31,8 +31,16 @@ jobs:
           done
           "$SM" --list_installed | grep -i "platforms\|build-tools"
 
+      - name: Decode keystore
+        run: echo "${{ secrets.PULSAR_KEYSTORE_B64 }}" | base64 -d > "$RUNNER_TEMP/pulsar.jks"
+
       - name: Build
         working-directory: app
+        env:
+          PULSAR_KEYSTORE: ${{ runner.temp }}/pulsar.jks
+          PULSAR_STORE_PASSWORD: ${{ secrets.PULSAR_STORE_PASSWORD }}
+          PULSAR_KEY_ALIAS: ${{ secrets.PULSAR_KEY_ALIAS }}
+          PULSAR_KEY_PASSWORD: ${{ secrets.PULSAR_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
