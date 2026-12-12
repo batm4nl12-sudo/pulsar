@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "io.github.probably_oxy.drift"
-    compileSdk = 37
+    compileSdk = 36
 
 
     defaultConfig {

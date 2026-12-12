@@ -20,9 +20,8 @@ jobs:
       - name: Android SDK packages
         run: |
           SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
-          echo "sdkmanager: $SM"
           yes | "$SM" --licenses > /dev/null 2>&1 || true
-          "$SM" "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          "$SM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Build
         working-directory: app
