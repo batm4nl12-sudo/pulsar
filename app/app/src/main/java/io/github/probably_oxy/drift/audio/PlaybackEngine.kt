@@ -145,8 +145,9 @@ class PlaybackEngine(private val context: Context) {
 
     /** Swap an active layer's audio in place (same id): old fades out, new fades in; play/mute state kept. */
     fun replaceLayer(source: FileSoundSource) {
-        val old = layers.remove(source.id) ?: return
+        if (!layers.containsKey(source.id)) return
         val play = isPlaying
+        val old = layers.remove(source.id) ?: return
         old.releaseWithFadeOut()
         val layer: LayerPlayback =
             if (mixEngine?.supports(source) == true && source.id !in undecodable) {
