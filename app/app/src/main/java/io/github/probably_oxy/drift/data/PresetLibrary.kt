@@ -63,5 +63,66 @@ object PresetLibrary {
                 PresetLayer("lifesupport", null, 0.35f),
             ),
         ),
+        Preset(
+            name = "Deep Sleep", blurb = "Brown rumble, Delta waves (headphones)",
+            layers = listOf(
+                PresetLayer("brownnoise", null, 0.50f),
+                PresetLayer("binDelta", null, 0.45f),
+                PresetLayer("rain", "below", 0.20f),
+            ),
+        ),
+        Preset(
+            name = "Focus Field", blurb = "Pink noise and Beta waves (headphones)",
+            layers = listOf(
+                PresetLayer("pinknoise", null, 0.45f),
+                PresetLayer("binBeta", null, 0.40f),
+            ),
+        ),
+        Preset(
+            name = "Zero Gravity", blurb = "Alpha calm, vents humming (headphones)",
+            layers = listOf(
+                PresetLayer("binAlpha", null, 0.45f),
+                PresetLayer("lifesupport", null, 0.30f),
+                PresetLayer("marswind", null, 0.20f),
+            ),
+        ),
+        Preset(
+            name = "Meditation Deck", blurb = "Theta waves over a quiet stream (headphones)",
+            layers = listOf(
+                PresetLayer("binTheta", null, 0.45f),
+                PresetLayer("brook", null, 0.30f),
+                PresetLayer("pinknoise", null, 0.20f),
+            ),
+        ),
+        Preset(
+            name = "Peak Signal", blurb = "White noise and Gamma waves (headphones)",
+            layers = listOf(
+                PresetLayer("whitenoise", null, 0.35f),
+                PresetLayer("binGamma", null, 0.35f),
+            ),
+        ),
+        Preset(
+            name = "Night Watch", blurb = "Crickets, embers, deep dark",
+            layers = listOf(
+                PresetLayer("crickets", null, 0.35f),
+                PresetLayer("fire", null, 0.30f),
+                PresetLayer("brownnoise", null, 0.25f),
+            ),
+        ),
+        Preset(
+            name = "Storm Front", blurb = "Thunder rolling over heavy rain",
+            layers = listOf(
+                PresetLayer("thunder", "normal", 0.40f),
+                PresetLayer("rain", "openair", 0.55f),
+                PresetLayer("wind", null, 0.25f),
+            ),
+        ),
+        Preset(
+            name = "Cabin Fire", blurb = "Fire inside, rain outside",
+            layers = listOf(
+                PresetLayer("fire", null, 0.55f),
+                PresetLayer("rain", "below", 0.30f),
+            ),
+        ),
     )
 }
