@@ -9,7 +9,13 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import android.widget.Toast
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -366,6 +372,8 @@ internal fun PresetsSection(
     onDelete: (Preset) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         builtIn.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -374,6 +382,12 @@ internal fun PresetsSection(
                         label = preset.name,
                         enabled = enabled,
                         onClick = { onApply(preset) },
+                        onLongClick = if (preset.blurb.isNotEmpty()) {
+                            {
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                Toast.makeText(context, preset.name + ": " + preset.blurb, Toast.LENGTH_LONG).show()
+                            }
+                        } else null,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -412,6 +426,7 @@ internal fun PresetsSection(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun PresetChip(
     label: String,
@@ -422,6 +437,7 @@ internal fun PresetChip(
     danger: Boolean = false,
     /** Spoken label when [label] is a symbol (e.g. "×"); null = read [label]. */
     description: String? = null,
+    onLongClick: (() -> Unit)? = null,
 ) {
     val colors = LocalDriftColors.current
     val borderColor = when {
@@ -441,7 +457,7 @@ internal fun PresetChip(
             .clip(RoundedCornerShape(7.dp))
             .background(colors.cardBg)
             .border(1.dp, borderColor, RoundedCornerShape(7.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .combinedClickable(enabled = enabled, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             .then(if (description != null) Modifier.clearAndSetSemantics { contentDescription = description } else Modifier)
             .padding(vertical = 12.dp, horizontal = 14.dp),
         contentAlignment = Alignment.Center,
