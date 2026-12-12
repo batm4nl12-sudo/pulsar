@@ -44,7 +44,10 @@ object AudioFiles {
             R.raw.aud_lifesupport_2,
         ),
         "spaceWhale" to listOf(R.raw.aud_spacewhale_0, R.raw.aud_spacewhale_1, R.raw.aud_spacewhale_2),
-        "thruster" to listOf(R.raw.aud_thruster_0, R.raw.aud_thruster_1, R.raw.aud_thruster_2),
+        "thruster" to listOf(R.raw.aud_thruster_0, R.raw.aud_thruster_1, R.raw.aud_thruster_2),        "whitenoise" to listOf(R.raw.aud_whitenoise_0, R.raw.aud_whitenoise_1),
+        "pinknoise" to listOf(R.raw.aud_pinknoise_0, R.raw.aud_pinknoise_1),
+        "brownnoise" to listOf(R.raw.aud_brownnoise_0, R.raw.aud_brownnoise_1),
+
     )
 
     /** True for sounds that actually have audio to play (built-in or imported). */
