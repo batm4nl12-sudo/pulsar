@@ -47,6 +47,11 @@ object AudioFiles {
         "thruster" to listOf(R.raw.aud_thruster_0, R.raw.aud_thruster_1, R.raw.aud_thruster_2),        "whitenoise" to listOf(R.raw.aud_whitenoise_0, R.raw.aud_whitenoise_1),
         "pinknoise" to listOf(R.raw.aud_pinknoise_0, R.raw.aud_pinknoise_1),
         "brownnoise" to listOf(R.raw.aud_brownnoise_0, R.raw.aud_brownnoise_1),
+        "binDelta" to listOf(R.raw.aud_bindelta_0),
+        "binTheta" to listOf(R.raw.aud_bintheta_0),
+        "binAlpha" to listOf(R.raw.aud_binalpha_0),
+        "binBeta" to listOf(R.raw.aud_binbeta_0),
+        "binGamma" to listOf(R.raw.aud_bingamma_0),
 
     )
 

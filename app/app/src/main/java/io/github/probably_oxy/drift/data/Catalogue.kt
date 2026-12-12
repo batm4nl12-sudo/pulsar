@@ -226,6 +226,41 @@ object Catalogue {
             segmentCount = 2,
             gainTrim = 2.2f,
         ),
+        Sound(
+            id = "binDelta", name = "Delta", 
+            description = "Deep sleep · 2 Hz binaural, headphones only",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "binTheta", name = "Theta", 
+            description = "Meditation · 6 Hz binaural, headphones only",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "binAlpha", name = "Alpha", 
+            description = "Relaxation · 10 Hz binaural, headphones only",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "binBeta", name = "Beta", 
+            description = "Focus · 20 Hz binaural, headphones only",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
+            id = "binGamma", name = "Gamma", 
+            description = "Alertness · 40 Hz binaural, headphones only",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
 
     )
 
