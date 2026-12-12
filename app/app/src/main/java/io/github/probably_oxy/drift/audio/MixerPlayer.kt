@@ -38,6 +38,14 @@ class MixerPlayer(
 
     /** Second line of the notification, e.g. "3 sounds · timer 42m". Only
      *  re-publishes on an actual change, so a per-second caller costs nothing. */
+    /** First line of the notification: the active preset or the sounds playing. */
+    var title: String = "Pulsar"
+        set(value) {
+            if (value == field) return
+            field = value
+            invalidateState()
+        }
+
     var subtitle: String = "Ambient mix"
         set(value) {
             if (value == field) return
@@ -52,7 +60,7 @@ class MixerPlayer(
         .setMediaItem(MediaItem.Builder().setMediaId("drift-mix").build())
         .setMediaMetadata(
             MediaMetadata.Builder()
-                .setTitle("Pulsar")
+                .setTitle(title)
                 .setArtist(subtitle)
                 .apply { if (artwork != null) setArtworkData(artwork, MediaMetadata.PICTURE_TYPE_FRONT_COVER) }
                 .build(),

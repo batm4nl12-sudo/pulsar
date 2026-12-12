@@ -82,7 +82,14 @@ class PlaybackService : MediaSessionService() {
             notifyPlayer?.invoke()
             publishExtras()
         }
+        val openApp = android.app.PendingIntent.getActivity(
+            this, 0,
+            android.content.Intent(this, io.github.probably_oxy.drift.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         mediaSession = MediaSession.Builder(this, player)
+            .setSessionActivity(openApp)
             .setCallback(MixerCallback())
             .build()
         // Notification/lock-screen controls: just play/pause (from MixerPlayer)
@@ -149,6 +156,7 @@ class PlaybackService : MediaSessionService() {
 
     /** Set the live mix to exactly [preset]'s layers (skipping any without audio). */
     private fun applyPreset(preset: Preset) {
+        appliedPreset = preset
         val wanted = preset.layers.associateBy { it.soundId }
         engine.activeLayerIds()
             .filter { it !in wanted }
@@ -183,6 +191,21 @@ class PlaybackService : MediaSessionService() {
             putString(EXTRA_ACTIVE_LAYERS, PresetStore.DriftJson.encodeToString(engine.activeLayersSnapshot()))
         }
         player.subtitle = notificationSubtitle()
+        player.title = notificationTitle()
+    }
+
+    /** Preset last applied by name while its exact sounds are still playing. */
+    private var appliedPreset: Preset? = null
+
+    /** Active preset's name, else the playing sounds' names ("Rain + Thunder +1"). */
+    private fun notificationTitle(): String {
+        val ids = engine.activeLayerIds()
+        if (ids.isEmpty()) return "Pulsar"
+        val match = appliedPreset?.takeIf { p -> p.layers.map { it.soundId }.toSet() == ids }
+            ?: io.github.probably_oxy.drift.data.PresetLibrary.builtIn.firstOrNull { p -> p.layers.map { it.soundId }.toSet() == ids }
+        if (match != null) return match.name
+        val names = ids.map { SoundLibrary.byId(it)?.name ?: it }
+        return if (names.size <= 2) names.joinToString(" + ") else names.take(2).joinToString(" + ") + " +" + (names.size - 2)
     }
 
     /** "3 sounds · muted · timer 42m". Whole minutes, rounded up but ignoring
