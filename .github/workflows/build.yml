@@ -21,7 +21,15 @@ jobs:
         run: |
           SM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
           yes | "$SM" --licenses > /dev/null 2>&1 || true
-          "$SM" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          "$SM" "platform-tools" > /dev/null
+          for CH in 0 1 2 3; do
+            echo "=== channel $CH ==="
+            if "$SM" --channel=$CH "platforms;android-37" "build-tools;36.0.0"; then
+              echo "kuruldu: channel $CH"
+              break
+            fi
+          done
+          "$SM" --list_installed | grep -i "platforms\|build-tools"
 
       - name: Build
         working-directory: app
