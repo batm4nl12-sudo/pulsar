@@ -98,6 +98,7 @@ class PlaybackService : MediaSessionService() {
 
         // Restore the saved output mode (global setting, not part of a preset).
         outputMode = OutputMode.fromName(prefs.getString(PREF_OUTPUT_MODE, null))
+        AudioFiles.headphones = outputMode == OutputMode.PHONES
         engine.setOutputMode(outputMode)
         publishExtras()
         audioManager.registerAudioDeviceCallback(deviceCallback, Handler(Looper.getMainLooper()))
@@ -216,6 +217,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun setOutputMode(mode: OutputMode) {
+        AudioFiles.headphones = mode == OutputMode.PHONES
         outputMode = mode
         prefs.edit { putString(PREF_OUTPUT_MODE, mode.name) }
         engine.setOutputMode(mode)

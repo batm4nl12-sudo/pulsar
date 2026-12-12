@@ -17,6 +17,18 @@ import io.github.probably_oxy.drift.data.SoundLibrary
  * [segmentsFor] returns null for them.
  */
 object AudioFiles {
+    /** True only in headphone mode (set by the service): binaural tones need it. */
+    @Volatile var headphones: Boolean = false
+
+    /** Speaker/stereo stand-ins: isochronic pulses of the same band. */
+    private val speakerAlt: Map<String, List<Int>> = mapOf(
+        "binDelta" to listOf(R.raw.aud_isodelta_0),
+        "binTheta" to listOf(R.raw.aud_isotheta_0),
+        "binAlpha" to listOf(R.raw.aud_isoalpha_0),
+        "binBeta" to listOf(R.raw.aud_isobeta20_0),
+        "binGamma" to listOf(R.raw.aud_isogamma_0),
+    )
+
 
     /** id -> ordered R.raw resource ids, one per segment. */
     private val segments: Map<String, List<Int>> = mapOf(
@@ -66,7 +78,8 @@ object AudioFiles {
      * (e.g. a SYN sound, or an import that has since been deleted).
      */
     fun sourceFor(sound: Sound): FileSoundSource? {
-        segments[sound.id]?.let { resIds ->
+        segments[sound.id]?.let { builtIn ->
+            val resIds = if (!headphones) (speakerAlt[sound.id] ?: builtIn) else builtIn
             return FileSoundSource(
                 sound,
                 resIds.map { Segment(RawResourceDataSource.buildRawResourceUri(it).toString()) },
