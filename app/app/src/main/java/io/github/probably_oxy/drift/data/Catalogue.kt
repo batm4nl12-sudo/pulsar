@@ -227,6 +227,13 @@ object Catalogue {
             gainTrim = 2.2f,
         ),
         Sound(
+            id = "reactorHum", name = "Reactor Hum",
+            description = "Warm, slowly pulsing low drone. A steady bed for any mix.",
+            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
+            segmentCount = 1,
+            gainTrim = 1f,
+        ),
+        Sound(
             id = "binDelta", name = "Delta · Deep sleep",
             description = "Deep, dreamless sleep and recovery · 2 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
@@ -257,20 +264,6 @@ object Catalogue {
         Sound(
             id = "binGamma", name = "Gamma · Alertness",
             description = "Peak alertness and mental effort · 40 Hz. Binaural on headphones, isochronic pulses on speakers.",
-            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
-            segmentCount = 1,
-            gainTrim = 1f,
-        ),
-        Sound(
-            id = "isoBeta", name = "Pulse · Energy",
-            description = "Isochronic 18 Hz beta pulses for alertness and drive. Works on speakers too.",
-            type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
-            segmentCount = 1,
-            gainTrim = 1f,
-        ),
-        Sound(
-            id = "reactorHum", name = "Reactor Hum",
-            description = "Warm, slowly pulsing low drone. A steady bed for any mix.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
             gainTrim = 1f,

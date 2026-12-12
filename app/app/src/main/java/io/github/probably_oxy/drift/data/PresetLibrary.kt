@@ -127,7 +127,7 @@ object PresetLibrary {
         Preset(
             name = "Energy Core", blurb = "Beta pulses, hiss and engine drive",
             layers = listOf(
-                PresetLayer("isoBeta", null, 0.45f),
+                PresetLayer("binBeta", null, 0.45f),
                 PresetLayer("whitenoise", null, 0.30f),
                 PresetLayer("thruster", null, 0.20f),
             ),
@@ -136,7 +136,7 @@ object PresetLibrary {
             name = "Ignition", blurb = "Reactor hum under a fast pulse",
             layers = listOf(
                 PresetLayer("reactorHum", null, 0.40f),
-                PresetLayer("isoBeta", null, 0.35f),
+                PresetLayer("binBeta", null, 0.35f),
                 PresetLayer("pinknoise", null, 0.25f),
             ),
         ),
