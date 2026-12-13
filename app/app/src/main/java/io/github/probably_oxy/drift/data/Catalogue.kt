@@ -18,6 +18,13 @@ package io.github.probably_oxy.drift.data
  * full-band LUFS: both are mostly low hum phone speakers can't play, so
  * full-band LUFS over-reports how loud they sound. Don't re-trim them from a
  * full-band measurement — see their entries below.
+ *
+ * 2026-12-14: the later additions were levelled on the same scale. The five
+ * brainwave bands (and their isochronic stand-ins) now match the other sounds
+ * on the rendered stereo output (+3.5 dB); Reactor Hum is levelled by its
+ * audible band like Mars Wind and Life Support (+4.9 dB). The noise beds keep
+ * their hand-picked boost. Preset volumes assume these trims, so re-balance
+ * PresetLibrary after changing one.
  */
 object Catalogue {
 
@@ -231,42 +238,42 @@ object Catalogue {
             description = "Warm, slowly pulsing low drone. A steady bed for any mix.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.75f,
         ),
         Sound(
             id = "binDelta", name = "Delta · Deep sleep",
             description = "Deep, dreamless sleep and recovery · 2 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.5f,
         ),
         Sound(
             id = "binTheta", name = "Theta · Meditation",
             description = "Meditation and the drift into sleep · 6 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.5f,
         ),
         Sound(
             id = "binAlpha", name = "Alpha · Relaxation",
             description = "Calm, relaxed and creative state · 10 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.5f,
         ),
         Sound(
             id = "binBeta", name = "Beta · Focus",
             description = "Focus, study and active thinking · 20 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.5f,
         ),
         Sound(
             id = "binGamma", name = "Gamma · Alertness",
             description = "Peak alertness and mental effort · 40 Hz. Binaural on headphones, isochronic pulses on speakers.",
             type = SoundType.SYN, license = LicenseInfo(license = License.ORIGINAL),
             segmentCount = 1,
-            gainTrim = 1f,
+            gainTrim = 1.5f,
         ),
 
     )

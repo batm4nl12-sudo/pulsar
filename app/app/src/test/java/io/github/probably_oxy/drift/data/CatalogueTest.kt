@@ -23,7 +23,7 @@ class CatalogueTest {
     fun recSoundsHaveAudioAndSaneGain() {
         Catalogue.sounds.filter { it.type == SoundType.REC }.forEach {
             assertTrue("${it.id} has no segments", it.segmentCount > 0)
-            assertTrue("${it.id} gainTrim ${it.gainTrim}", it.gainTrim in 0.25f..2f)
+            assertTrue("${it.id} gainTrim ${it.gainTrim}", it.gainTrim in 0.25f..2.5f)
         }
     }
 

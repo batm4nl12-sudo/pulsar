@@ -61,12 +61,13 @@ object SoundLibrary {
     /** Bump when a built-in is re-encoded louder/quieter, and list its id under
      *  the new version in [RESET_TRIMS]: a trim the user set against the old
      *  file would otherwise stack on the new level. */
-    private const val TRIMS_VERSION = 1
+    private const val TRIMS_VERSION = 2
 
     /** Built-ins whose saved trim is dropped once, keyed by the [TRIMS_VERSION]
      *  that changed their shipped loudness. */
     internal val RESET_TRIMS: Map<Int, Set<String>> = mapOf(
         1 to setOf("marswind", "lifesupport"), // 2026-12-01 re-encode, GitHub #10
+        2 to setOf("reactorHum", "binDelta", "binTheta", "binAlpha", "binBeta", "binGamma"), // 2026-12-14 re-levelled
     )
 
     /** [trims] minus every id re-levelled after [fromVersion]. */
