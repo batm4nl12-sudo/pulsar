@@ -47,6 +47,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.probably_oxy.drift.data.CustomSound
 import io.github.probably_oxy.drift.data.SettingsStore
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.painterResource
+import io.github.probably_oxy.drift.R
+import io.github.probably_oxy.drift.data.AppIcon
 import io.github.probably_oxy.drift.data.ThemeAuto
 import android.text.format.DateFormat
 import androidx.compose.material3.AlertDialog
@@ -499,6 +504,43 @@ private fun SettingsView(settings: SettingsStore) {
     ToggleRow("GLOW PULSE", "Breathing glow on active layer cards.", settings.glowPulse, settings::updateGlowPulse)
     MenuDivider()
     ToggleRow("BOOT ANIMATION", "Panels & cards slide in on launch.", settings.entrance, settings::updateEntrance)
+    MenuDivider()
+    Spacer(Modifier.height(14.dp))
+    AppIconPicker()
+}
+
+@Composable
+private fun AppIconPicker() {
+    val colors = LocalDriftColors.current
+    val ctx = LocalContext.current
+    var current by remember { mutableStateOf(AppIcon.current(ctx)) }
+    Text("APP ICON", color = colors.greenDim, fontFamily = ShareTechMono, fontSize = 12.sp, letterSpacing = 4.sp)
+    Spacer(Modifier.height(6.dp))
+    Text(
+        "Pick the launcher icon. The home screen can take a few seconds to update.",
+        color = colors.greenFaint,
+        fontFamily = JetBrainsMono,
+        fontSize = 10.sp,
+    )
+    Spacer(Modifier.height(12.dp))
+    AppIcon.choices.chunked(4).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { ch ->
+                val selected = ch.id == current
+                Box(
+                    Modifier
+                        .size(52.dp)
+                        .clip(CircleShape)
+                        .background(Color(ch.bg))
+                        .border(if (selected) 2.dp else 1.dp, if (selected) colors.greenBright else colors.cardLine, CircleShape)
+                        .clickable { AppIcon.set(ctx, ch.id); current = ch.id },
+                ) {
+                    Image(painterResource(ch.fg), contentDescription = null, modifier = Modifier.fillMaxSize().scale(1.45f))
+                }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+    }
 }
 
 @Composable
