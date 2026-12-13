@@ -82,6 +82,10 @@ class PlaybackService : MediaSessionService() {
             notifyPlayer?.invoke()
             publishExtras()
         }
+        setMediaNotificationProvider(
+            androidx.media3.session.DefaultMediaNotificationProvider.Builder(this).build()
+                .also { it.setSmallIcon(R.drawable.ic_stat_pulsar) },
+        )
         val openApp = android.app.PendingIntent.getActivity(
             this, 0,
             android.content.Intent(this, io.github.probably_oxy.drift.MainActivity::class.java)
@@ -380,11 +384,11 @@ class PlaybackService : MediaSessionService() {
     /** The launcher icon (logo on its dark background) as PNG bytes, for the
      *  notification artwork. Null if the drawable can't be loaded. */
     private fun logoArtwork(): ByteArray? {
-        val logo = ContextCompat.getDrawable(this, R.drawable.ic_launcher_foreground) ?: return null
+        val logo = ContextCompat.getDrawable(this, R.drawable.ic_fg_6b) ?: return null
         val size = ARTWORK_SIZE_PX
         val bitmap = createBitmap(size, size)
         Canvas(bitmap).apply {
-            drawColor(Color.rgb(0x07, 0x0C, 0x07)) // ic_launcher_background
+            drawColor(Color.rgb(0x05, 0x09, 0x0D)) // ic_bg_cyan (icon 6B)
             logo.setBounds(0, 0, size, size)
             logo.draw(this)
         }

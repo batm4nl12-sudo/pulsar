@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -529,7 +530,8 @@ private fun AppIconPicker() {
                 val selected = ch.id == current
                 Box(
                     Modifier
-                        .size(52.dp)
+                        .weight(1f)
+                        .aspectRatio(1f)
                         .clip(CircleShape)
                         .background(Color(ch.bg))
                         .border(if (selected) 2.dp else 1.dp, if (selected) colors.greenBright else colors.cardLine, CircleShape)
