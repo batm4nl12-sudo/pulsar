@@ -47,10 +47,11 @@ object PresetLibrary {
             ),
         ),
         Preset(
-            name = "Green Sector", blurb = "Stream at midday, Alpha calm (headphones)",
+            name = "Green Sector", blurb = "Stream at midday, birdsong, Alpha calm (headphones)",
             layers = listOf(
                 PresetLayer("brook", null, 0.38f),
                 PresetLayer("rain", "openair", 0.33f),
+                PresetLayer("birds", "normal", 0.25f),
                 PresetLayer("binAlpha", null, 0.14f),
             ),
         ),

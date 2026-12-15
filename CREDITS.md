@@ -69,6 +69,11 @@ domain. Credited as a courtesy.
 
 ## Synthesised layers
 
+**Pulsar additions (2026-12).** The noise beds, Reactor Hum, the brain-wave bands (with their
+isochronic stand-ins) and, since 0.6.18, Ocean Waves, Leaves, Birdsong, Seagulls, Cafe and
+Cups are original, computer-synthesised audio made for Pulsar (not recordings). They are
+covered by the same licence as the source repository.
+
 Forest, Warp, and Radio Chatter are scaffolded in the catalogue but ship without
 audio yet; they arrive with a later synthesis pass. When added they will be
 original work under Drift's MIT licence, or will carry their own source

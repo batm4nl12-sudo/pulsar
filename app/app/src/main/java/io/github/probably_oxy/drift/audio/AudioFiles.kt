@@ -66,6 +66,12 @@ object AudioFiles {
         "binGamma" to listOf(R.raw.aud_bingamma_0),
         "isoBeta" to listOf(R.raw.aud_isobeta_0),
         "reactorHum" to listOf(R.raw.aud_reactorhum_0),
+        "ocean" to listOf(R.raw.aud_ocean_0, R.raw.aud_ocean_1, R.raw.aud_ocean_2),
+        "leaves" to listOf(R.raw.aud_leaves_0, R.raw.aud_leaves_1, R.raw.aud_leaves_2),
+        "birds" to listOf(R.raw.aud_birds_0, R.raw.aud_birds_1, R.raw.aud_birds_2, R.raw.aud_birds_3),
+        "gulls" to listOf(R.raw.aud_gulls_0, R.raw.aud_gulls_1, R.raw.aud_gulls_2, R.raw.aud_gulls_3),
+        "cafe" to listOf(R.raw.aud_cafe_0, R.raw.aud_cafe_1, R.raw.aud_cafe_2),
+        "cups" to listOf(R.raw.aud_cups_0, R.raw.aud_cups_1, R.raw.aud_cups_2, R.raw.aud_cups_3),
 
     )
 

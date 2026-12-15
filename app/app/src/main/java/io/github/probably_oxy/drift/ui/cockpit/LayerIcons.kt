@@ -274,6 +274,79 @@ private val ICON_DRAWERS: Map<String, IconDrawer> = mapOf(
     "binBeta" to { waves(4, 5f) },
     "binGamma" to { waves(6, 4f) },
 
+    // Synthesised additions (0.6.18)
+    // Ocean Waves - a curling crest over a swell
+    "ocean" to {
+        path {
+            moveTo24(2f, 16f); cubicTo24(4f, 10f, 9f, 5f, 14f, 7f); quadTo24(18f, 9f, 16f, 12.5f)
+        }
+        path {
+            moveTo24(2f, 20f); quadTo24(7f, 16f, 12f, 20f); quadTo24(17f, 24f, 22f, 20f)
+        }
+    },
+
+    // Leaves - one leaf with its vein
+    "leaves" to {
+        path {
+            moveTo24(5f, 19f); quadTo24(4f, 8f, 19f, 5f); quadTo24(20f, 17f, 5f, 19f)
+        }
+        line(5f, 19f, 14f, 10f)
+        line(3f, 21f, 5f, 19f)
+    },
+
+    // Birdsong - a perched songbird
+    "birds" to {
+        path {
+            moveTo24(3f, 18f); lineTo24(8f, 14f); quadTo24(8f, 7f, 15f, 7f); quadTo24(19f, 7f, 19f, 11f); quadTo24(19f, 17f, 11f, 18f); close()
+        }
+        line(19f, 10f, 22f, 11.5f)
+        circle(16f, 10f, 0.9f, fill = true)
+        line(10f, 18f, 10f, 21f)
+        line(13f, 17.5f, 13f, 21f)
+    },
+
+    // Seagulls - gull wings over the sea
+    "gulls" to {
+        path {
+            moveTo24(2f, 11f); quadTo24(7f, 3f, 12f, 11f); quadTo24(17f, 3f, 22f, 11f)
+        }
+        path {
+            moveTo24(4f, 18f); quadTo24(8f, 15.5f, 12f, 18f); quadTo24(16f, 20.5f, 20f, 18f)
+        }
+    },
+
+    // Cafe - a steaming cup
+    "cafe" to {
+        path {
+            moveTo24(4f, 10f); lineTo24(4f, 15f); quadTo24(4f, 19f, 8f, 19f); lineTo24(12f, 19f); quadTo24(16f, 19f, 16f, 15f); lineTo24(16f, 10f); close()
+        }
+        path {
+            moveTo24(16f, 12f); quadTo24(21f, 12f, 20f, 15f); quadTo24(19.5f, 17f, 15.5f, 17f)
+        }
+        path {
+            moveTo24(8f, 7f); quadTo24(7f, 5.5f, 8f, 4f)
+        }
+        path {
+            moveTo24(12f, 7f); quadTo24(11f, 5.5f, 12f, 4f)
+        }
+    },
+
+    // Cups - a cup on its saucer, with clinks
+    "cups" to {
+        path {
+            moveTo24(5f, 9f); lineTo24(5f, 13f); quadTo24(5f, 16.5f, 9f, 16.5f); quadTo24(13f, 16.5f, 13f, 13f); lineTo24(13f, 9f); close()
+        }
+        path {
+            moveTo24(13f, 10f); quadTo24(17f, 10f, 16.5f, 12.5f); quadTo24(16f, 14f, 13f, 14f)
+        }
+        path {
+            moveTo24(3f, 19f); quadTo24(9f, 22.5f, 15f, 19f)
+        }
+        line(19f, 4f, 19f, 6.5f)
+        line(15.5f, 5.2f, 17f, 7.2f)
+        line(22.5f, 5.2f, 21f, 7.2f)
+    },
+
     // fallback — gentle double wave
     "_default" to {
         path { moveTo24(3f, 12f); quadTo24(8f, 8f, 12f, 12f); quadTo24(16f, 16f, 21f, 12f) }

@@ -27,6 +27,13 @@ package io.github.probably_oxy.drift.data
  * equally loud (white 2.1, pink 1.55, brown 1.65). The isochronic files use a
  * 440 Hz carrier so the pulses still carry on a phone speaker. Preset volumes
  * assume these trims, so re-balance PresetLibrary after changing one.
+ *
+ * 0.6.18-pulsar: six synthesised soundscapes (ocean, leaves, birds, gulls, cafe,
+ * cups). The continuous beds (ocean 1.69, leaves 1.86, cafe 1.73) are levelled like the
+ * noise beds, by a blend of loudness-model parity and LUFS parity. The sparse
+ * event sounds (birds, gulls, cups) are stored at their final level (trim 1):
+ * birds and gulls to a momentary peak of -13 LUFS like thunder, cups by sample
+ * peak (-3.5 dBFS), since a 40 ms clink hardly registers in a 400 ms window.
  */
 object Catalogue {
 
@@ -88,6 +95,30 @@ object Catalogue {
             // measured -19.45 LUFS avg — already on target, no trim needed
         ),
         Sound(
+            id = "ocean", name = "Ocean Waves", description = "Surf washing up a beach",
+            type = SoundType.REC, license = original, segmentCount = 3,
+            gainTrim = 1.69f, // synthesised; blend of loudness-model and LUFS parity
+        ),
+        Sound(
+            id = "gulls", name = "Seagulls", description = "Gulls calling over the shore",
+            type = SoundType.REC, license = original, segmentCount = 4,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "normal",
+        ),
+        Sound(
             id = "fire", name = "Fireplace", description = "Crackling fire",
             type = SoundType.REC, license = fireBlend, segmentCount = 4,
             gainTrim = 1.076f, // measured -20.15 LUFS avg (seg 3 alone is -17.7, an outlier)
@@ -96,6 +127,30 @@ object Catalogue {
             id = "wind", name = "Wind", description = "Forest wind",
             type = SoundType.REC, license = muges, segmentCount = 3,
             gainTrim = 0.947f, // measured -19.03 LUFS avg
+        ),
+        Sound(
+            id = "leaves", name = "Leaves", description = "Leaves rustling in a light breeze",
+            type = SoundType.REC, license = original, segmentCount = 3,
+            gainTrim = 1.86f, // synthesised; blend of loudness-model and LUFS parity
+        ),
+        Sound(
+            id = "birds", name = "Birdsong", description = "Songbirds in the morning",
+            type = SoundType.REC, license = original, segmentCount = 4,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "normal",
         ),
         Sound(
             id = "crickets", name = "Crickets", description = "Night insect chorus",
@@ -124,6 +179,32 @@ object Catalogue {
             ),
             defaultVariantId = "busy",
             gainTrim = 0.803f, // measured -17.6 LUFS avg
+        ),
+
+        // -- SYN: indoor ----------------------------------------------
+        Sound(
+            id = "cafe", name = "Cafe", description = "Murmur of voices in a quiet room",
+            type = SoundType.REC, license = original, segmentCount = 3,
+            gainTrim = 1.73f, // synthesised; blend of loudness-model and LUFS parity
+        ),
+        Sound(
+            id = "cups", name = "Cups", description = "Cups, saucers and spoons clinking",
+            type = SoundType.REC, license = original, segmentCount = 4,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "normal",
         ),
 
         // ── REC: space ───────────────────────────────────────────────────
