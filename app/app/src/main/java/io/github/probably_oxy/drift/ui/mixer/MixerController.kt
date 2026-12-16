@@ -380,7 +380,8 @@ fun rememberMixerController(): MixerController {
     val layerMemory = remember { LayerMemoryStore(context) }
     val mixer = remember { MixerController(persistPresets = presetStore::save) }
 
-    LaunchedEffect(Unit) { mixer.userPresets.addAll(presetStore.load()) }
+    // The saved mixes, plus any place mix (The Park, The Beach, ...) not delivered yet.
+    LaunchedEffect(Unit) { mixer.userPresets.addAll(presetStore.loadWithPlaceMixes()) }
 
     // Load the memory once, then save it whenever it settles (debounced, so a
     // slider drag writes once at the end rather than on every frame).
