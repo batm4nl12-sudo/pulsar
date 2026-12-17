@@ -274,7 +274,7 @@ private fun Chip(label: String, enabled: Boolean, onClick: () -> Unit, descripti
     }
 }
 
-/** Compact output panel: OUTPUT + lock + three sink icon buttons + an info strip describing the sink. */
+/** Compact output panel: OUTPUT + three sink icon buttons, the lock stacked under the info button, and an info strip describing the sink. */
 @Composable
 internal fun OutputPanel(
     selected: OutputMode,
@@ -294,29 +294,33 @@ internal fun OutputPanel(
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Label + lock share the flexible space. On a narrow screen the label gives
-            // way first (clipped); the controls on the right never get squeezed.
-            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "OUTPUT",
-                    color = colors.greenDim,
-                    fontFamily = ShareTechMono,
-                    fontSize = 13.sp,
-                    letterSpacing = 4.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Spacer(Modifier.width(6.dp))
-                LockButton(locked = locked, onClick = onLockToggle)
-            }
+            // The label takes the width that is left and is clipped first on a narrow screen
+            // or with a large font; the controls on the right are never squeezed.
+            Text(
+                "OUTPUT",
+                color = colors.greenDim,
+                fontFamily = ShareTechMono,
+                fontSize = 13.sp,
+                letterSpacing = 4.sp,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f),
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
                 OutputMode.entries.forEach { mode ->
                     OutputButton(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
                 }
             }
             Spacer(Modifier.width(8.dp))
-            InfoButton(onClick = { infoOpen = !infoOpen }, label = "About output modes")
+            // Info on top, the lock right under it: together they are as tall as the sink buttons.
+            Column(
+                modifier = Modifier.height(40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                InfoButton(onClick = { infoOpen = !infoOpen }, label = "About output modes")
+                LockButton(locked = locked, onClick = onLockToggle)
+            }
         }
         InfoStrip(open = infoOpen, text = outputInfo(selected, locked))
     }
@@ -346,22 +350,22 @@ private fun OutputButton(mode: OutputMode, selected: Boolean, onClick: () -> Uni
     }
 }
 
-/** The output-lock toggle beside the OUTPUT label: closed padlock = locked. */
+/** The output-lock toggle, stacked under the info button: closed padlock = locked. */
 @Composable
 private fun LockButton(locked: Boolean, onClick: () -> Unit) {
     val colors = LocalDriftColors.current
-    val tint = if (locked) colors.greenBright else colors.greenDim
+    val tint = if (locked) colors.greenBright else colors.greenMid
     Box(
         modifier = Modifier
-            .size(width = 34.dp, height = 30.dp)
-            .clip(RoundedCornerShape(6.dp))
+            .size(width = 22.dp, height = 16.dp)
+            .clip(RoundedCornerShape(3.dp))
             .background(if (locked) colors.greenBright.copy(alpha = 0.08f) else Color.Transparent)
-            .border(1.dp, if (locked) colors.greenBright else colors.cardLine, RoundedCornerShape(6.dp))
+            .border(1.dp, if (locked) colors.greenBright else colors.greenLine, RoundedCornerShape(3.dp))
             .toggleable(value = locked, role = Role.Switch, onValueChange = { onClick() })
             .semantics { contentDescription = if (locked) "Output locked" else "Output unlocked" },
         contentAlignment = Alignment.Center,
     ) {
-        IconLock(locked = locked, tint = tint, size = 17.dp)
+        IconLock(locked = locked, tint = tint, size = 12.dp)
     }
 }
 
