@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -47,6 +48,7 @@ import io.github.probably_oxy.drift.audio.PlaybackService
 import io.github.probably_oxy.drift.data.OutputMode
 import io.github.probably_oxy.drift.data.Preset
 import io.github.probably_oxy.drift.ui.cockpit.AsciiSpinner
+import io.github.probably_oxy.drift.ui.cockpit.IconLock
 import io.github.probably_oxy.drift.ui.cockpit.IconMenu
 import io.github.probably_oxy.drift.ui.cockpit.IconVolume
 import io.github.probably_oxy.drift.ui.cockpit.IconVolumeMute
@@ -272,11 +274,13 @@ private fun Chip(label: String, enabled: Boolean, onClick: () -> Unit, descripti
     }
 }
 
-/** Compact output panel: OUTPUT + three sink icon buttons + an info strip describing the sink. */
+/** Compact output panel: OUTPUT + lock + three sink icon buttons + an info strip describing the sink. */
 @Composable
 internal fun OutputPanel(
     selected: OutputMode,
     onSelect: (OutputMode) -> Unit,
+    locked: Boolean,
+    onLockToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDriftColors.current
@@ -290,8 +294,22 @@ internal fun OutputPanel(
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("OUTPUT", color = colors.greenDim, fontFamily = ShareTechMono, fontSize = 13.sp, letterSpacing = 4.sp)
-            Spacer(Modifier.weight(1f))
+            // Label + lock share the flexible space. On a narrow screen the label gives
+            // way first (clipped); the controls on the right never get squeezed.
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "OUTPUT",
+                    color = colors.greenDim,
+                    fontFamily = ShareTechMono,
+                    fontSize = 13.sp,
+                    letterSpacing = 4.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(6.dp))
+                LockButton(locked = locked, onClick = onLockToggle)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
                 OutputMode.entries.forEach { mode ->
                     OutputButton(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
@@ -300,7 +318,7 @@ internal fun OutputPanel(
             Spacer(Modifier.width(8.dp))
             InfoButton(onClick = { infoOpen = !infoOpen }, label = "About output modes")
         }
-        InfoStrip(open = infoOpen, text = outputInfo(selected))
+        InfoStrip(open = infoOpen, text = outputInfo(selected, locked))
     }
 }
 
@@ -328,10 +346,37 @@ private fun OutputButton(mode: OutputMode, selected: Boolean, onClick: () -> Uni
     }
 }
 
-private fun outputInfo(mode: OutputMode): String = when (mode) {
-    OutputMode.SPEAKER -> "▸ SPEAKER · phone loudspeaker — bass-lifted voicing. Binaural cards play as isochronic pulses."
-    OutputMode.STEREO -> "▸ STEREO · flat output, no speaker voicing. Binaural cards play as isochronic pulses — pick this on headphones to hear isochronic."
-    OutputMode.PHONES -> "▸ PHONES · headphones — flat output. Binaural cards play true binaural beats."
+/** The output-lock toggle beside the OUTPUT label: closed padlock = locked. */
+@Composable
+private fun LockButton(locked: Boolean, onClick: () -> Unit) {
+    val colors = LocalDriftColors.current
+    val tint = if (locked) colors.greenBright else colors.greenDim
+    Box(
+        modifier = Modifier
+            .size(width = 34.dp, height = 30.dp)
+            .clip(RoundedCornerShape(6.dp))
+            .background(if (locked) colors.greenBright.copy(alpha = 0.08f) else Color.Transparent)
+            .border(1.dp, if (locked) colors.greenBright else colors.cardLine, RoundedCornerShape(6.dp))
+            .toggleable(value = locked, role = Role.Switch, onValueChange = { onClick() })
+            .semantics { contentDescription = if (locked) "Output locked" else "Output unlocked" },
+        contentAlignment = Alignment.Center,
+    ) {
+        IconLock(locked = locked, tint = tint, size = 17.dp)
+    }
+}
+
+private fun outputInfo(mode: OutputMode, locked: Boolean): String {
+    val sink = when (mode) {
+        OutputMode.SPEAKER -> "▸ SPEAKER · phone loudspeaker — bass-lifted voicing. Binaural cards play as isochronic pulses."
+        OutputMode.STEREO -> "▸ STEREO · flat output, no speaker voicing. Binaural cards play as isochronic pulses — pick this on headphones to hear isochronic."
+        OutputMode.PHONES -> "▸ PHONES · headphones — flat output. Binaural cards play true binaural beats."
+    }
+    val lock = if (locked) {
+        "▸ LOCK · on — your choice stays, even when headphones are plugged in, unplugged or reconnected."
+    } else {
+        "▸ LOCK · off — the output follows your headphones: connected → PHONES, unplugged → SPEAKER."
+    }
+    return sink + "\n" + lock
 }
 
 private fun fmtDuration(ms: Long, colon: Boolean = true): String {

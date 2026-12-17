@@ -368,6 +368,8 @@ fun MixerScreen(
                 OutputPanel(
                     selected = mixer.outputMode,
                     onSelect = { mixer.setOutput(it) },
+                    locked = mixer.outputLocked,
+                    onLockToggle = { mixer.setOutputLock(!mixer.outputLocked) },
                     modifier = Modifier.entrance(90),
                 )
             }

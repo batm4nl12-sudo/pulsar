@@ -48,6 +48,7 @@ interface MixerSession {
     fun setTimer(durationMs: Long)
     fun cancelTimer()
     fun setOutputMode(mode: OutputMode)
+    fun setOutputLocked(locked: Boolean)
     fun setMuted(muted: Boolean)
     fun applyPreset(preset: Preset)
     fun stop()
@@ -82,6 +83,9 @@ class MixerController(
         private set
     val timerRunning: Boolean get() = timerEndsAt != PlaybackService.TIMER_INACTIVE
     var outputMode by mutableStateOf(OutputMode.SPEAKER)
+        private set
+    /** True while the service keeps the output mode fixed (no switching on plug/unplug). */
+    var outputLocked by mutableStateOf(false)
         private set
 
     val activeIds = mutableStateListOf<String>()
@@ -134,9 +138,11 @@ class MixerController(
         outputMode: OutputMode,
         muted: Boolean,
         activeLayers: List<PresetLayer>?,
+        outputLocked: Boolean = false,
     ) {
         this.timerEndsAt = timerEndsAt
         this.outputMode = outputMode
+        this.outputLocked = outputLocked
         this.muted = muted
         if (activeLayers != null) applyActiveLayers(activeLayers)
     }
@@ -209,6 +215,11 @@ class MixerController(
     fun setOutput(mode: OutputMode) {
         outputMode = mode // optimistic; the service echoes it back via extras
         session?.setOutputMode(mode)
+    }
+
+    fun setOutputLock(locked: Boolean) {
+        outputLocked = locked // optimistic; the service echoes it back via extras
+        session?.setOutputLocked(locked)
     }
 
     // Mute: silence the mix (effective volume 0) while every layer keeps running
@@ -333,6 +344,12 @@ private class MediaControllerSession(private val controller: MediaController) : 
             Bundle().apply { putString(PlaybackService.KEY_OUTPUT_MODE, mode.name) },
         )
 
+    override fun setOutputLocked(locked: Boolean) =
+        send(
+            PlaybackService.ACTION_SET_OUTPUT_LOCK,
+            Bundle().apply { putBoolean(PlaybackService.KEY_OUTPUT_LOCKED, locked) },
+        )
+
     override fun setMuted(muted: Boolean) =
         send(
             PlaybackService.ACTION_SET_MUTE,
@@ -359,6 +376,7 @@ private fun MixerController.applyExtras(extras: Bundle) {
         ),
         outputMode = OutputMode.fromName(extras.getString(PlaybackService.EXTRA_OUTPUT_MODE)),
         muted = extras.getBoolean(PlaybackService.EXTRA_MUTED, false),
+        outputLocked = extras.getBoolean(PlaybackService.EXTRA_OUTPUT_LOCKED, false),
         activeLayers = extras.getString(PlaybackService.EXTRA_ACTIVE_LAYERS)?.let { json ->
             runCatching {
                 PresetStore.DriftJson.decodeFromString<List<PresetLayer>>(json)

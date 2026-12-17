@@ -58,6 +58,10 @@ class PlaybackService : MediaSessionService() {
     private var timerEndsAt = TIMER_INACTIVE
     private var outputMode = OutputMode.SPEAKER
     private var lastPhones: Boolean? = null
+
+    /** Output lock: while on, headphones coming or going never change the output
+     *  mode; only the user's own choice does. Saved with the mode. */
+    private var outputLocked = false
     private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val deviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = syncOutputToDevices()
@@ -109,6 +113,7 @@ class PlaybackService : MediaSessionService() {
 
         // Restore the saved output mode (global setting, not part of a preset).
         outputMode = OutputMode.fromName(prefs.getString(PREF_OUTPUT_MODE, null))
+        outputLocked = prefs.getBoolean(PREF_OUTPUT_LOCKED, false)
         AudioFiles.headphones = outputMode == OutputMode.PHONES
         engine.setOutputMode(outputMode)
         publishExtras()
@@ -191,6 +196,7 @@ class PlaybackService : MediaSessionService() {
         mediaSession?.sessionExtras = Bundle().apply {
             putLong(EXTRA_TIMER_ENDS_AT, timerEndsAt)
             putString(EXTRA_OUTPUT_MODE, outputMode.name)
+            putBoolean(EXTRA_OUTPUT_LOCKED, outputLocked)
             putBoolean(EXTRA_MUTED, engine.isMuted)
             putString(EXTRA_ACTIVE_LAYERS, PresetStore.DriftJson.encodeToString(engine.activeLayersSnapshot()))
         }
@@ -227,8 +233,10 @@ class PlaybackService : MediaSessionService() {
     }
 
     /** Headphones/BT/USB audio plugged in -> PHONES, otherwise SPEAKER. Runs only when that
-     *  state changes, so a manual choice stays until the next plug/unplug. */
+     *  state changes, so a manual choice stays until the next plug/unplug. Does nothing
+     *  while the output is locked. */
     private fun syncOutputToDevices() {
+        if (outputLocked) return
         val phones = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any {
             when (it.type) {
                 AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
@@ -265,6 +273,18 @@ class PlaybackService : MediaSessionService() {
         publishExtras()
     }
 
+    /** Lock or unlock the output mode. Unlocking hands control back to the devices:
+     *  the mode is re-derived from what is plugged in right now. */
+    private fun setOutputLock(locked: Boolean) {
+        outputLocked = locked
+        prefs.edit { putBoolean(PREF_OUTPUT_LOCKED, locked) }
+        if (!locked) {
+            lastPhones = null // forget the last reading so the sync below really applies
+            syncOutputToDevices()
+        }
+        publishExtras()
+    }
+
     /** Grants and handles Drift's custom session commands. */
     private inner class MixerCallback : MediaSession.Callback {
 
@@ -280,6 +300,7 @@ class PlaybackService : MediaSessionService() {
                     .add(SessionCommand(ACTION_CANCEL_TIMER, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_APPLY_PRESET, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_OUTPUT_MODE, Bundle.EMPTY))
+                    .add(SessionCommand(ACTION_SET_OUTPUT_LOCK, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_MUTE, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_VARIANT, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_TRIM, Bundle.EMPTY))
@@ -362,6 +383,10 @@ class PlaybackService : MediaSessionService() {
                     setOutputMode(OutputMode.fromName(args.getString(KEY_OUTPUT_MODE)))
                     return success()
                 }
+                ACTION_SET_OUTPUT_LOCK -> {
+                    setOutputLock(args.getBoolean(KEY_OUTPUT_LOCKED))
+                    return success()
+                }
                 ACTION_STOP_ALL -> {
                     // Same path as the in-app STOP (MixerPlayer.handleStop).
                     player.stop()
@@ -406,6 +431,7 @@ class PlaybackService : MediaSessionService() {
         const val ACTION_CANCEL_TIMER = "io.github.probably_oxy.drift.CANCEL_TIMER"
         const val ACTION_APPLY_PRESET = "io.github.probably_oxy.drift.APPLY_PRESET"
         const val ACTION_SET_OUTPUT_MODE = "io.github.probably_oxy.drift.SET_OUTPUT_MODE"
+        const val ACTION_SET_OUTPUT_LOCK = "io.github.probably_oxy.drift.SET_OUTPUT_LOCK"
         const val ACTION_SET_MUTE = "io.github.probably_oxy.drift.SET_MUTE"
         const val ACTION_SET_VARIANT = "io.github.probably_oxy.drift.SET_VARIANT"
         const val ACTION_SET_TRIM = "io.github.probably_oxy.drift.SET_TRIM"
@@ -417,17 +443,20 @@ class PlaybackService : MediaSessionService() {
         const val KEY_TIMER_MS = "timerMs"
         const val KEY_PRESET_JSON = "presetJson"
         const val KEY_OUTPUT_MODE = "outputMode"
+        const val KEY_OUTPUT_LOCKED = "outputLocked"
         const val KEY_MUTED = "muted"
 
         /** Session-extras keys the UI reads. The timer's end is an
          *  [SystemClock.elapsedRealtime] time; [TIMER_INACTIVE] = timer off. */
         const val EXTRA_TIMER_ENDS_AT = "timerEndsAt"
         const val EXTRA_OUTPUT_MODE = "outputMode"
+        const val EXTRA_OUTPUT_LOCKED = "outputLocked"
         const val EXTRA_MUTED = "muted"
         const val EXTRA_ACTIVE_LAYERS = "activeLayers"
         const val TIMER_INACTIVE = -1L
 
         private const val TIMER_FADE_MS = 4000L
         private const val PREF_OUTPUT_MODE = "outputMode"
+        private const val PREF_OUTPUT_LOCKED = "outputLocked"
     }
 }

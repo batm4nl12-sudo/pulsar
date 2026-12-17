@@ -60,6 +60,22 @@ fun IconMoon(tint: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) =
         arc(13.5f, 12f, 8f, 55f, 250f)
     }
 
+/** Padlock (output lock): closed = locked, shackle lifted = unlocked. */
+@Composable
+fun IconLock(locked: Boolean, tint: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) =
+    CockpitIcon(tint, size, modifier) {
+        rrect(5f, 11f, 14f, 10f, 2.2f)
+        circle(12f, 16f, 1.3f, fill = true)
+        if (locked) {
+            line(8.5f, 11f, 8.5f, 8f)
+            arc(12f, 8f, 3.5f, 180f, 180f)
+            line(15.5f, 8f, 15.5f, 11f)
+        } else {
+            line(8.5f, 11f, 8.5f, 6f)
+            arc(12f, 6f, 3.5f, 180f, 180f)
+        }
+    }
+
 /** The output sink icon for a given mode: SPEAKER=phone, STEREO=twin speakers, PHONES=headphones. */
 @Composable
 fun OutputIcon(mode: OutputMode, tint: Color, modifier: Modifier = Modifier, size: Dp = 20.dp) =

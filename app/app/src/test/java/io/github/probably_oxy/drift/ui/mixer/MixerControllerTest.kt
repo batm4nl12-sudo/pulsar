@@ -31,9 +31,10 @@ class MixerControllerTest {
         val calls = mutableListOf<String>()
         var mutedNow = false
         var output = OutputMode.SPEAKER
+        var locked = false
 
         fun publish() {
-            mixer.applySessionState(-1L, output, mutedNow, layers.values.toList())
+            mixer.applySessionState(-1L, output, mutedNow, layers.values.toList(), locked)
         }
 
         private fun changed(call: String) {
@@ -63,6 +64,11 @@ class MixerControllerTest {
         override fun setOutputMode(mode: OutputMode) {
             output = mode
             changed("output $mode")
+        }
+
+        override fun setOutputLocked(locked: Boolean) {
+            this.locked = locked
+            changed("lock $locked")
         }
 
         override fun setMuted(muted: Boolean) {
@@ -202,6 +208,36 @@ class MixerControllerTest {
         assertEquals(0.9f, mixer.volumes["rain"])
         assertEquals("a", mixer.variantIds["rain"])
         assertEquals(0.5f, mixer.volumes["wind"])
+    }
+
+    // ── output lock ──────────────────────────────────────────────────────────
+
+    @Test
+    fun outputLock_followsTheServiceEcho() {
+        val (mixer, service) = connected()
+        assertFalse(mixer.outputLocked)
+        mixer.setOutputLock(true)
+        assertTrue(service.locked)
+        assertTrue(mixer.outputLocked)
+        mixer.setOutputLock(false)
+        assertFalse(service.locked)
+        assertFalse(mixer.outputLocked)
+    }
+
+    @Test
+    fun outputLock_isOptimistic_whileTheEchoIsInFlight() {
+        val (mixer, service) = connected(echo = false)
+        mixer.setOutputLock(true)
+        assertTrue(mixer.outputLocked)
+        assertEquals("lock true", service.calls.last())
+    }
+
+    @Test
+    fun outputLock_doesNotChangeTheChosenMode() {
+        val (mixer, _) = connected()
+        mixer.setOutput(OutputMode.STEREO)
+        mixer.setOutputLock(true)
+        assertEquals(OutputMode.STEREO, mixer.outputMode)
     }
 
     // ── mute / stop / presets ──────────────────────────────────────────────
