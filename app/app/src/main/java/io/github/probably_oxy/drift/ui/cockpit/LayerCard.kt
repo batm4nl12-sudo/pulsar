@@ -183,7 +183,10 @@ private fun CardFront(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDriftColors.current
-    val frequencies = remember(sound) { sound.variants.filter { it.kind == VariantKind.FREQUENCY } }
+    // FREQUENCY chips (how often) and SOURCE chips (which audio) share the same row of small buttons.
+    val frequencies = remember(sound) {
+        sound.variants.filter { it.kind == VariantKind.FREQUENCY || it.kind == VariantKind.SOURCE }
+    }
     Column(
         // A switch for accessibility services: "Rain, on/off" (GitHub #16).
         modifier = modifier

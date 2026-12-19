@@ -21,8 +21,11 @@ data class LicenseInfo(
  *   [Variant.minGapMs]/[Variant.maxGapMs] are only meaningful for this kind; a
  *   silent gap of that random length is inserted between segments instead of an
  *   immediate crossfade. Zero/zero means continuous (today's default behaviour).
+ * - [SOURCE]: the variant picks which audio files play (Pulsar's "slow", "vela" and
+ *   "crab" are three different pulse trains). AudioFiles.sourceFor chooses the files;
+ *   changing it while the sound plays swaps the layer (PlaybackEngine.setVariant).
  */
-enum class VariantKind { MODE, FREQUENCY }
+enum class VariantKind { MODE, FREQUENCY, SOURCE }
 
 /** One selectable mode of a sound, e.g. Rain's ("openair", "AIR"). */
 data class Variant(

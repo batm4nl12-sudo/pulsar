@@ -19,6 +19,9 @@ package io.github.probably_oxy.drift.data
  * quieter than their level suggests. None of them reaches the limiter, and the
  * sounds added later (noise beds, Reactor Hum, brainwave bands) take part in the
  * older mixes too. Volumes are relative to each sound's gainTrim in Catalogue.
+ *
+ * Neutron Star (0.6.22) is levelled the same way and sits a little under the middle,
+ * like the other space mixes (the hum underneath counts for less than its level says).
  */
 object PresetLibrary {
     val builtIn: List<Preset> = listOf(
@@ -158,6 +161,14 @@ object PresetLibrary {
                 PresetLayer("reactorHum", null, 0.27f),
                 PresetLayer("binBeta", null, 0.30f),
                 PresetLayer("pinknoise", null, 0.37f),
+            ),
+        ),
+        Preset(
+            name = "Neutron Star", blurb = "Pulsar ticking in the dark, low hum",
+            layers = listOf(
+                PresetLayer("pulsar", "slow", 0.45f),
+                PresetLayer("lifesupport", null, 0.55f),
+                PresetLayer("brownnoise", null, 0.24f),
             ),
         ),
     )

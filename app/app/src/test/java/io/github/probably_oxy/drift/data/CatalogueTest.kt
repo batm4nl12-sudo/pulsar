@@ -51,4 +51,14 @@ class CatalogueTest {
             }
         }
     }
+
+    @Test
+    fun pulsarVariantsAreSourcesWithOneFileEach() {
+        val pulsar = Catalogue.byId("pulsar")
+        assertNotNull("pulsar missing", pulsar)
+        assertEquals(listOf("slow", "vela", "crab"), pulsar!!.variants.map { it.id })
+        assertTrue(pulsar.variants.all { it.kind == VariantKind.SOURCE })
+        assertEquals("slow", pulsar.defaultVariantId)
+        assertEquals(1, pulsar.segmentCount)
+    }
 }

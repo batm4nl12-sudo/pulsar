@@ -172,7 +172,7 @@ class PlaybackService : MediaSessionService() {
             .forEach { engine.removeLayer(it) }
         preset.layers.forEach { layer ->
             val sound = SoundLibrary.byId(layer.soundId) ?: return@forEach
-            val source = AudioFiles.sourceFor(sound) ?: return@forEach // SYN: no audio yet
+            val source = AudioFiles.sourceFor(sound, layer.variantId) ?: return@forEach // SYN: no audio yet
             source.volume = layer.volume
             // A saved preset may predate a variant being renamed/removed; fall
             // back to the sound's default rather than throwing.
@@ -320,7 +320,8 @@ class PlaybackService : MediaSessionService() {
             when (customCommand.customAction) {
                 ACTION_TOGGLE_LAYER -> {
                     val id = args.getString(KEY_SOUND_ID)
-                    val source = id?.let { SoundLibrary.byId(it) }?.let { AudioFiles.sourceFor(it) }
+                    val source = id?.let { SoundLibrary.byId(it) }
+                        ?.let { AudioFiles.sourceFor(it, args.getString(KEY_VARIANT_ID)) }
                     if (source != null) {
                         if (args.containsKey(KEY_VOLUME)) {
                             source.volume = args.getFloat(KEY_VOLUME)

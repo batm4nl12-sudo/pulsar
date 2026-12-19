@@ -30,6 +30,19 @@ object AudioFiles {
     )
 
 
+    /**
+     * Sounds whose variants are different recordings (VariantKind.SOURCE):
+     * sound id -> variant id -> ordered R.raw resource ids, one per segment.
+     * [sourceFor] picks the files by variant, so these sounds are not in [segments].
+     */
+    private val variantSegments: Map<String, Map<String, List<Int>>> = mapOf(
+        "pulsar" to mapOf(
+            "slow" to listOf(R.raw.aud_pulsar_0),
+            "vela" to listOf(R.raw.aud_pulsar_1),
+            "crab" to listOf(R.raw.aud_pulsar_2),
+        ),
+    )
+
     /** id -> ordered R.raw resource ids, one per segment. */
     private val segments: Map<String, List<Int>> = mapOf(
         "rain" to listOf(R.raw.aud_rain_0, R.raw.aud_rain_1, R.raw.aud_rain_2),
@@ -77,13 +90,24 @@ object AudioFiles {
 
     /** True for sounds that actually have audio to play (built-in or imported). */
     fun isPlayable(sound: Sound): Boolean =
-        segments.containsKey(sound.id) || SoundLibrary.customById(sound.id) != null
+        segments.containsKey(sound.id) || variantSegments.containsKey(sound.id) ||
+            SoundLibrary.customById(sound.id) != null
 
     /**
      * Build a [FileSoundSource] for [sound], or null if it has no audio files
-     * (e.g. a SYN sound, or an import that has since been deleted).
+     * (e.g. a SYN sound, or an import that has since been deleted). For a sound whose
+     * variants are different files (VariantKind.SOURCE) [variantId] picks the files;
+     * null or an unknown id means the sound's default variant.
      */
-    fun sourceFor(sound: Sound): FileSoundSource? {
+    fun sourceFor(sound: Sound, variantId: String? = null): FileSoundSource? {
+        variantSegments[sound.id]?.let { perVariant ->
+            val picked = variantId?.takeIf { v -> sound.variants.any { it.id == v } } ?: sound.defaultVariantId
+            val resIds = picked?.let { perVariant[it] } ?: return null
+            return FileSoundSource(
+                sound,
+                resIds.map { Segment(RawResourceDataSource.buildRawResourceUri(it).toString()) },
+            ).also { it.variantId = picked }
+        }
         segments[sound.id]?.let { builtIn ->
             val resIds = if (!headphones) (speakerAlt[sound.id] ?: builtIn) else builtIn
             return FileSoundSource(

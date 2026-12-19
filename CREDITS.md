@@ -71,8 +71,10 @@ domain. Credited as a courtesy.
 
 **Pulsar additions (2026-12).** The noise beds, Reactor Hum, the brain-wave bands (with their
 isochronic stand-ins) and, since 0.6.18, Ocean Waves, Leaves, Birdsong, Seagulls, Cafe and
-Cups are original, computer-synthesised audio made for Pulsar (not recordings). They are
-covered by the same licence as the source repository.
+Cups are original, computer-synthesised audio made for Pulsar (not recordings). Since 0.6.22
+so is the Pulsar sound: three pulse trains at the spin periods of the pulsars PSR B1919+21,
+Vela and Crab (made up with a computer, not recordings of radio data). They are covered by
+the same licence as the source repository.
 
 Forest, Warp, and Radio Chatter are scaffolded in the catalogue but ship without
 audio yet; they arrive with a later synthesis pass. When added they will be

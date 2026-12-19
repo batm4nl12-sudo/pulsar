@@ -347,6 +347,13 @@ private val ICON_DRAWERS: Map<String, IconDrawer> = mapOf(
         line(22.5f, 5.2f, 21f, 7.2f)
     },
 
+    // Pulsar - a pulse profile: a tall sharp pulse, a smaller one, a flat baseline
+    "pulsar" to {
+        path {
+            moveTo24(2f, 18f); lineTo24(6f, 18f); lineTo24(8f, 4f); lineTo24(10f, 18f); lineTo24(14f, 18f); lineTo24(16f, 11f); lineTo24(18f, 18f); lineTo24(22f, 18f)
+        }
+    },
+
     // fallback — gentle double wave
     "_default" to {
         path { moveTo24(3f, 12f); quadTo24(8f, 8f, 12f, 12f); quadTo24(16f, 16f, 21f, 12f) }

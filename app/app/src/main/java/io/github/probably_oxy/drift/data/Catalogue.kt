@@ -34,6 +34,12 @@ package io.github.probably_oxy.drift.data
  * event sounds (birds, gulls, cups) are stored at their final level (trim 1):
  * birds and gulls to a momentary peak of -13 LUFS like thunder, cups by sample
  * peak (-3.5 dBFS), since a 40 ms clink hardly registers in a 400 ms window.
+ *
+ * 0.6.22-pulsar: Pulsar, three synthesised neutron-star pulse trains as the variants
+ * SLOW (0.75 Hz), VELA (11 Hz) and CRAB (30 Hz). Each variant is its own seamless loop of
+ * a whole number of pulse periods (48.1 s, 44.7 s, 43.8 s). The loudness model levelled
+ * all three to about the level of the other sounds at full slider, so they are stored at
+ * their final level (trim 1).
  */
 object Catalogue {
 
@@ -224,6 +230,21 @@ object Catalogue {
             // wide dynamic range (LRA ~10-12 LU) into clipping; still ~2.5 dB
             // under target. Needs a two-pass loudnorm re-encode to fully close.
             gainTrim = 1.259f,
+        ),
+        Sound(
+            id = "pulsar", name = "Pulsar",
+            description = "Spinning neutron stars. SLOW 0.75 Hz, VELA 11 Hz, CRAB 30 Hz",
+            type = SoundType.REC, license = original, segmentCount = 1,
+            // Pulse trains at the real spin periods of PSR B1919+21 (1.337 s), the Vela
+            // pulsar (89 ms) and the Crab pulsar (34 ms). Each variant is its own file
+            // (see AudioFiles.variantSegments), so changing it swaps the layer.
+            variants = listOf(
+                Variant("slow", "SLOW", kind = VariantKind.SOURCE),
+                Variant("vela", "VELA", kind = VariantKind.SOURCE),
+                Variant("crab", "CRAB", kind = VariantKind.SOURCE),
+            ),
+            defaultVariantId = "slow",
+            gainTrim = 1f, // the level of each variant is baked into its file
         ),
         Sound(
             id = "marswind", name = "Mars Wind",

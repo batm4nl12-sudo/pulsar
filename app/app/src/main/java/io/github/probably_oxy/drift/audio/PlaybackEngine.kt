@@ -9,8 +9,10 @@ import android.os.Looper
 import android.util.Log
 import io.github.probably_oxy.drift.audio.mix.MixEngine
 import io.github.probably_oxy.drift.audio.mix.PcmLayer
+import io.github.probably_oxy.drift.data.Catalogue
 import io.github.probably_oxy.drift.data.OutputMode
 import io.github.probably_oxy.drift.data.PresetLayer
+import io.github.probably_oxy.drift.data.VariantKind
 
 /**
  * The multi-layer mixer. Owns one [CrossfadeLayer] per active sound and mixes
@@ -179,10 +181,23 @@ class PlaybackEngine(private val context: Context) {
     }
 
     /** Change the active layer's selected variant (e.g. a FREQUENCY variant's
-     *  gap timing). Takes effect at the next segment boundary — never interrupts
-     *  a running crossfade or gap. */
+     *  gap timing). Takes effect at the next segment boundary, never interrupting
+     *  a running crossfade or gap. A SOURCE variant is a different set of audio
+     *  files, so it swaps the layer for one built from them (the old one fades
+     *  out, the new one fades in); volume and trim carry over. */
     fun setVariant(id: String, variantId: String?) {
         val layer = layers[id] ?: return
+        val sound = Catalogue.byId(id)
+        if (sound != null && sound.variants.any { it.kind == VariantKind.SOURCE }) {
+            val wanted = variantId ?: sound.defaultVariantId
+            if (wanted != (layer.source.variantId ?: sound.defaultVariantId)) {
+                val fresh = AudioFiles.sourceFor(sound, wanted) ?: return
+                fresh.volume = layer.source.volume
+                fresh.gainTrim = layer.source.gainTrim
+                replaceLayer(fresh)
+                return
+            }
+        }
         layer.source.variantId = variantId
         layer.onVariantChanged()
         onStateChanged?.invoke()
