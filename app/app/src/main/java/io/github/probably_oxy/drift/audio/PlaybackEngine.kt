@@ -183,7 +183,9 @@ class PlaybackEngine(private val context: Context) {
 
     /** Change the active layer's selected variant (e.g. a FREQUENCY variant's
      *  gap timing). Takes effect at the next segment boundary, never interrupting
-     *  a running crossfade or gap. A SOURCE variant is a different set of audio
+     *  a running crossfade; on the shared mixer a gap already running is cut down
+     *  to the new setting's longest, so BUSY ends it at once. A SOURCE variant is
+     *  a different set of audio
      *  files, so it swaps the layer for one built from them (the old one fades
      *  out, the new one fades in); volume and trim carry over. */
     fun setVariant(id: String, variantId: String?) {

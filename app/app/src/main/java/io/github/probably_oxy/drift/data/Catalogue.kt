@@ -40,6 +40,14 @@ package io.github.probably_oxy.drift.data
  * a whole number of pulse periods (48.1 s, 44.7 s, 43.8 s). The loudness model levelled
  * all three to about the level of the other sounds at full slider, so they are stored at
  * their final level (trim 1).
+ *
+ * 0.6.24-pulsar: BUSY / NORM / RARE for the sounds that come and go in nature: Fireplace,
+ * Wind, Leaves and Crickets, plus the missing NORM for Thruster. BUSY is the default and
+ * means no gaps, which is how these sounds always played, so the built-in mixes and the
+ * saved ones (they name no variant for these sounds) sound exactly as before. NORM and RARE
+ * add a random silence between clips; each sound has its own lengths, chosen so that NORM
+ * plays about two thirds of the time and RARE about a third. The steady beds (Brook, Rain,
+ * Ocean, Cafe, the noises and hums) get none: a silence there would sound like a dropout.
  */
 object Catalogue {
 
@@ -127,16 +135,61 @@ object Catalogue {
         Sound(
             id = "fire", name = "Fireplace", description = "Crackling fire",
             type = SoundType.REC, license = fireBlend, segmentCount = 4,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 6_000L, maxGapMs = 20_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 70_000L,
+                ),
+            ),
+            defaultVariantId = "busy",
             gainTrim = 1.076f, // measured -20.15 LUFS avg (seg 3 alone is -17.7, an outlier)
         ),
         Sound(
             id = "wind", name = "Wind", description = "Forest wind",
             type = SoundType.REC, license = muges, segmentCount = 3,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "busy",
             gainTrim = 0.947f, // measured -19.03 LUFS avg
         ),
         Sound(
             id = "leaves", name = "Leaves", description = "Leaves rustling in a light breeze",
             type = SoundType.REC, license = original, segmentCount = 3,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "busy",
             gainTrim = 1.86f, // synthesised; blend of loudness-model and LUFS parity
         ),
         Sound(
@@ -161,6 +214,21 @@ object Catalogue {
         Sound(
             id = "crickets", name = "Crickets", description = "Night insect chorus",
             type = SoundType.REC, license = wolfgang, segmentCount = 1,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 4_000L, maxGapMs = 12_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 12_000L, maxGapMs = 40_000L,
+                ),
+            ),
+            defaultVariantId = "busy",
             gainTrim = 0.944f, // measured -19.0 LUFS
         ),
         Sound(
@@ -280,6 +348,10 @@ object Catalogue {
             type = SoundType.REC, license = sanderboah, segmentCount = 3,
             variants = listOf(
                 Variant("busy", "BUSY", kind = VariantKind.FREQUENCY),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 6_000L, maxGapMs = 22_000L,
+                ),
                 Variant(
                     "rare", "RARE", kind = VariantKind.FREQUENCY,
                     minGapMs = 15_000L, maxGapMs = 60_000L,

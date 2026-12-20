@@ -93,6 +93,38 @@ class MixerTest {
     }
 
     @Test
+    fun `choosing no gap during a gap brings the sound back at once`() {
+        val m = mixer()
+        m.addLayer("a", Segs(dc(1000, 10_000)), 1f, 1f, Mixer.GapMs(20_000, 20_000))
+        // Faded out by 10000; frames 10000..11000 are the first second of a 20 s gap.
+        assertTrue(m.left(11_000).copyOfRange(10_000, 11_000).all { it == 0 })
+        m.setGap("a", null)
+        val l = m.left(3000)
+        assertEquals(0, l[0])
+        assertEquals(1000 * sin(PI / 4), l[750].toDouble(), 2.0) // the usual 1.5 s fade-in
+        assertTrue(l.copyOfRange(1600, 3000).all { it == 1000 })
+    }
+
+    @Test
+    fun `a shorter range cuts a running gap down, a longer one leaves it alone`() {
+        val shorter = mixer()
+        shorter.addLayer("a", Segs(dc(1000, 10_000)), 1f, 1f, Mixer.GapMs(20_000, 20_000))
+        shorter.left(11_000)
+        shorter.setGap("a", Mixer.GapMs(2000, 3000))
+        val s = shorter.left(8000) // the gap began at 10000 and may now last 3000 at most
+        assertTrue(s.copyOfRange(0, 3000).all { it == 0 })
+        assertEquals(1000, s[3000 + 1600])
+
+        val longer = mixer()
+        longer.addLayer("a", Segs(dc(1000, 10_000)), 1f, 1f, Mixer.GapMs(2000, 2000))
+        longer.left(11_000)
+        longer.setGap("a", Mixer.GapMs(20_000, 90_000))
+        val l = longer.left(5000) // the 2 s gap still ends at 12000
+        assertTrue(l.copyOfRange(0, 1000).all { it == 0 })
+        assertEquals(1000, l[1000 + 1600])
+    }
+
+    @Test
     fun `removed layer fades out over 0_8 s and is gone`() {
         val m = mixer()
         m.addLayer("a", Segs(dc(1000, 10_000)), 1f, 1f, null)

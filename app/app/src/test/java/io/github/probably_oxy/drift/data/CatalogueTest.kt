@@ -61,4 +61,37 @@ class CatalogueTest {
         assertEquals("slow", pulsar.defaultVariantId)
         assertEquals(1, pulsar.segmentCount)
     }
+
+    /** 0.6.24 added BUSY / NORM / RARE to these. The built-in and saved mixes name no variant for
+     *  them, so the default has to stay "no gaps" or those mixes would suddenly sound different. */
+    @Test
+    fun soundsThatAlwaysPlayedContinuouslyStillDoByDefault() {
+        listOf("fire", "wind", "leaves", "crickets").forEach { id ->
+            val sound = Catalogue.byId(id)
+            assertNotNull("$id missing", sound)
+            assertEquals(id, listOf("busy", "normal", "rare"), sound!!.variants.map { it.id })
+            assertEquals(id, "busy", sound.defaultVariantId)
+            val busy = sound.variants.first { it.id == "busy" }
+            assertEquals(id, VariantKind.FREQUENCY, busy.kind)
+            assertEquals(id, 0L, busy.maxGapMs)
+        }
+    }
+
+    @Test
+    fun frequencyGapsAreOrderedFromBusyToRare() {
+        Catalogue.sounds.forEach { sound ->
+            val freq = sound.variants.filter { it.kind == VariantKind.FREQUENCY }
+            freq.forEach { v ->
+                assertTrue("${sound.id}/${v.id} gap range", v.minGapMs in 0L..v.maxGapMs)
+            }
+            val normal = freq.firstOrNull { it.id == "normal" }
+            val rare = freq.firstOrNull { it.id == "rare" }
+            if (normal != null && rare != null) {
+                assertTrue(
+                    "${sound.id}: RARE should be sparser than NORM",
+                    rare.maxGapMs > normal.maxGapMs && rare.minGapMs >= normal.minGapMs,
+                )
+            }
+        }
+    }
 }

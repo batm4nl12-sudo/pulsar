@@ -104,9 +104,13 @@ class Mixer(
         layers[id]?.targetGain = volume * gainTrim
     }
 
-    /** The layer's FREQUENCY gap; null or 0..0 = continuous. Used at the next segment end. */
+    /**
+     * The layer's FREQUENCY gap; null or 0..0 = continuous. Used at the next segment end. A gap
+     * that is already running is cut down to the new range's longest, so choosing BUSY (no gap)
+     * brings the sound back at once instead of after the old silence has run out.
+     */
     fun setGap(id: String, gap: GapMs?) {
-        layers[id]?.gap = gap
+        layers[id]?.changeGap(gap)
     }
 
     fun setEqEnabled(enabled: Boolean) {
@@ -210,6 +214,18 @@ class Mixer(
             private set
 
         private val crossfadeFrames get() = msToFrames(CROSSFADE_MS)
+
+        /**
+         * Switch to a new gap range. A gap already under way (the silence itself, or the one that
+         * starts when the fade-out ends) is cut down to the new range's longest, so a busier
+         * setting is heard now; a longer range never stretches it.
+         */
+        fun changeGap(next: GapMs?) {
+            gap = next
+            val longest = if (next == null || next.maxMs <= 0) 0L else msToFrames(next.maxMs)
+            if (gapLeft > longest) gapLeft = longest
+            if (pendingGap > longest) pendingGap = longest
+        }
 
         fun beginLeave(frames: Long) {
             if (cur == null && old == null) {
