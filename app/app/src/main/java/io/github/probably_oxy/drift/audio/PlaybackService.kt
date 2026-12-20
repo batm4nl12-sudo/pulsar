@@ -28,6 +28,7 @@ import io.github.probably_oxy.drift.R
 import io.github.probably_oxy.drift.data.SoundLibrary
 import io.github.probably_oxy.drift.data.OutputMode
 import io.github.probably_oxy.drift.data.Preset
+import io.github.probably_oxy.drift.data.PresetLibrary
 import io.github.probably_oxy.drift.data.PresetStore
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -44,7 +45,8 @@ import kotlinx.serialization.encodeToString
  * point of a sleep timer). Its end time is broadcast to the UI once, via the
  * session extras, and the UI counts down by itself; the service only wakes
  * once a minute (for the notification subtitle). At zero the mix fades out
- * gently rather than hard-stopping.
+ * gently rather than hard-stopping - or, with the Deep Sleep switch on, glides into the
+ * built-in Deep Sleep mix and keeps playing until the user stops it.
  */
 class PlaybackService : MediaSessionService() {
 
@@ -62,6 +64,10 @@ class PlaybackService : MediaSessionService() {
     /** Output lock: while on, headphones coming or going never change the output
      *  mode; only the user's own choice does. Saved with the mode. */
     private var outputLocked = false
+
+    /** Sleep timer end: true = glide into the built-in Deep Sleep mix and keep playing until the
+     *  user stops it; false = fade out and stop. Saved. */
+    private var sleepToDeep = false
     private val audioManager by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private val deviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = syncOutputToDevices()
@@ -114,6 +120,7 @@ class PlaybackService : MediaSessionService() {
         // Restore the saved output mode (global setting, not part of a preset).
         outputMode = OutputMode.fromName(prefs.getString(PREF_OUTPUT_MODE, null))
         outputLocked = prefs.getBoolean(PREF_OUTPUT_LOCKED, false)
+        sleepToDeep = prefs.getBoolean(PREF_SLEEP_TO_DEEP, false)
         AudioFiles.headphones = outputMode == OutputMode.PHONES
         engine.setOutputMode(outputMode)
         publishExtras()
@@ -127,6 +134,7 @@ class PlaybackService : MediaSessionService() {
         audioManager.unregisterAudioDeviceCallback(deviceCallback)
         sleepTimer?.cancel()
         sleepTimer = null
+        cancelGlide()
         mediaSession?.run {
             player.release() // MixerPlayer.handleRelease() releases the engine
             release()
@@ -149,7 +157,7 @@ class PlaybackService : MediaSessionService() {
                 sleepTimer = null
                 timerEndsAt = TIMER_INACTIVE
                 publishExtras()
-                engine.fadeOutAndStop(TIMER_FADE_MS)
+                onSleepTimerEnd()
             }
         }.start()
     }
@@ -159,6 +167,96 @@ class PlaybackService : MediaSessionService() {
         sleepTimer = null
         timerEndsAt = TIMER_INACTIVE
         publishExtras()
+    }
+
+    // ── Sleep timer → Deep Sleep ─────────────────────────────────
+
+    /** The timer reached zero: glide into the Deep Sleep mix when that switch is on, else fade out and stop. */
+    private fun onSleepTimerEnd() {
+        if (sleepToDeep && engine.isPlaying && glideToDeepSleep()) return
+        engine.fadeOutAndStop(TIMER_FADE_MS)
+    }
+
+    /** One glide in progress: per sound, the volume it starts from and the one it is heading for. */
+    private class Glide(val startedAt: Long, val startVol: Map<String, Float>, val goalVol: Map<String, Float>)
+
+    private var glide: Glide? = null
+    private val glideHandler = Handler(Looper.getMainLooper())
+    private val glideTick = object : Runnable {
+        override fun run() {
+            val g = glide ?: return
+            if (!engine.hasLayers) { // the user stopped the mix meanwhile
+                glide = null
+                return
+            }
+            val p = ((SystemClock.elapsedRealtime() - g.startedAt).toFloat() / GLIDE_MS).coerceIn(0f, 1f)
+            applyGlide(g, p)
+            if (p >= 1f) glide = null else glideHandler.postDelayed(this, GLIDE_TICK_MS)
+        }
+    }
+
+    /**
+     * Move the live mix over to the built-in "Deep Sleep" mix over [GLIDE_MS]: its layers fade in
+     * (or change level) while the layers it does not use fade out. New layers are added before
+     * old ones leave, so the mix never goes empty on the way. Returns false, touching nothing,
+     * when Deep Sleep has no layer with audio.
+     */
+    private fun glideToDeepSleep(): Boolean {
+        val preset = PresetLibrary.builtIn.firstOrNull { it.name == DEEP_SLEEP_PRESET } ?: return false
+        val goals = preset.layers.mapNotNull { layer ->
+            val sound = SoundLibrary.byId(layer.soundId) ?: return@mapNotNull null
+            val source = AudioFiles.sourceFor(sound, layer.variantId) ?: return@mapNotNull null
+            Triple(layer, sound, source)
+        }
+        if (goals.isEmpty()) return false
+        // Already playing exactly that mix (a second timer, say): leave it as the user has it.
+        if (engine.activeLayerIds() == goals.map { it.first.soundId }.toSet()) return true
+        cancelGlide()
+        appliedPreset = preset
+        val current = engine.activeLayersSnapshot().associate { it.soundId to it.volume }
+        val startVol = HashMap<String, Float>()
+        val goalVol = HashMap<String, Float>()
+        for ((layer, sound, source) in goals) {
+            val variantOk = layer.variantId == null || sound.variants.any { it.id == layer.variantId }
+            if (engine.isLayerActive(layer.soundId)) {
+                if (variantOk) engine.setVariant(layer.soundId, layer.variantId)
+                startVol[layer.soundId] = current[layer.soundId] ?: layer.volume
+            } else {
+                source.volume = 0f // comes up from silence along with the glide
+                if (variantOk) source.variantId = layer.variantId
+                engine.addLayer(source)
+                startVol[layer.soundId] = 0f
+            }
+            goalVol[layer.soundId] = layer.volume
+        }
+        engine.activeLayerIds().filter { it !in goalVol }.forEach { engine.removeLayer(it, GLIDE_MS) }
+        glide = Glide(SystemClock.elapsedRealtime(), startVol, goalVol)
+        glideHandler.postDelayed(glideTick, GLIDE_TICK_MS)
+        return true
+    }
+
+    /** Put every glide target that is still playing [p] (0..1) of the way from its start to its goal volume. */
+    private fun applyGlide(g: Glide, p: Float) {
+        val eased = p * p * (3f - 2f * p) // smoothstep: gentle at both ends
+        for ((id, goal) in g.goalVol) {
+            if (!engine.isLayerActive(id)) continue
+            val start = g.startVol[id] ?: goal
+            engine.setVolume(id, if (p >= 1f) goal else start + (goal - start) * eased)
+        }
+    }
+
+    /** End a running glide where it was heading: every volume jumps to its goal. */
+    private fun finishGlide() {
+        val g = glide ?: return
+        glideHandler.removeCallbacks(glideTick)
+        glide = null
+        applyGlide(g, 1f)
+    }
+
+    /** Drop a running glide as it is (the mix is about to be replaced or stopped anyway). */
+    private fun cancelGlide() {
+        glideHandler.removeCallbacks(glideTick)
+        glide = null
     }
 
     // ── Presets ────────────────────────────────────────────────────────────────
@@ -197,6 +295,7 @@ class PlaybackService : MediaSessionService() {
             putLong(EXTRA_TIMER_ENDS_AT, timerEndsAt)
             putString(EXTRA_OUTPUT_MODE, outputMode.name)
             putBoolean(EXTRA_OUTPUT_LOCKED, outputLocked)
+            putBoolean(EXTRA_SLEEP_TO_DEEP, sleepToDeep)
             putBoolean(EXTRA_MUTED, engine.isMuted)
             putString(EXTRA_ACTIVE_LAYERS, PresetStore.DriftJson.encodeToString(engine.activeLayersSnapshot()))
         }
@@ -285,6 +384,13 @@ class PlaybackService : MediaSessionService() {
         publishExtras()
     }
 
+    /** Turn the sleep timer's hand-over to the Deep Sleep mix on or off. Saved; read when the timer ends. */
+    private fun updateSleepToDeep(on: Boolean) {
+        sleepToDeep = on
+        prefs.edit { putBoolean(PREF_SLEEP_TO_DEEP, on) }
+        publishExtras()
+    }
+
     /** Grants and handles Drift's custom session commands. */
     private inner class MixerCallback : MediaSession.Callback {
 
@@ -301,6 +407,7 @@ class PlaybackService : MediaSessionService() {
                     .add(SessionCommand(ACTION_APPLY_PRESET, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_OUTPUT_MODE, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_OUTPUT_LOCK, Bundle.EMPTY))
+                    .add(SessionCommand(ACTION_SET_SLEEP_TO_DEEP, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_MUTE, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_VARIANT, Bundle.EMPTY))
                     .add(SessionCommand(ACTION_SET_TRIM, Bundle.EMPTY))
@@ -317,6 +424,12 @@ class PlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            // A manual change of the mix ends a running glide first: the volumes jump to where the glide
+            // was heading and the user's own change lands on top of that. A new preset or a stop just drops it.
+            when (customCommand.customAction) {
+                ACTION_TOGGLE_LAYER, ACTION_SET_VOLUME, ACTION_SET_VARIANT -> finishGlide()
+                ACTION_APPLY_PRESET, ACTION_STOP_ALL -> cancelGlide()
+            }
             when (customCommand.customAction) {
                 ACTION_TOGGLE_LAYER -> {
                     val id = args.getString(KEY_SOUND_ID)
@@ -388,6 +501,10 @@ class PlaybackService : MediaSessionService() {
                     setOutputLock(args.getBoolean(KEY_OUTPUT_LOCKED))
                     return success()
                 }
+                ACTION_SET_SLEEP_TO_DEEP -> {
+                    updateSleepToDeep(args.getBoolean(KEY_SLEEP_TO_DEEP))
+                    return success()
+                }
                 ACTION_STOP_ALL -> {
                     // Same path as the in-app STOP (MixerPlayer.handleStop).
                     player.stop()
@@ -433,6 +550,7 @@ class PlaybackService : MediaSessionService() {
         const val ACTION_APPLY_PRESET = "io.github.probably_oxy.drift.APPLY_PRESET"
         const val ACTION_SET_OUTPUT_MODE = "io.github.probably_oxy.drift.SET_OUTPUT_MODE"
         const val ACTION_SET_OUTPUT_LOCK = "io.github.probably_oxy.drift.SET_OUTPUT_LOCK"
+        const val ACTION_SET_SLEEP_TO_DEEP = "io.github.probably_oxy.drift.SET_SLEEP_TO_DEEP"
         const val ACTION_SET_MUTE = "io.github.probably_oxy.drift.SET_MUTE"
         const val ACTION_SET_VARIANT = "io.github.probably_oxy.drift.SET_VARIANT"
         const val ACTION_SET_TRIM = "io.github.probably_oxy.drift.SET_TRIM"
@@ -445,6 +563,7 @@ class PlaybackService : MediaSessionService() {
         const val KEY_PRESET_JSON = "presetJson"
         const val KEY_OUTPUT_MODE = "outputMode"
         const val KEY_OUTPUT_LOCKED = "outputLocked"
+        const val KEY_SLEEP_TO_DEEP = "sleepToDeep"
         const val KEY_MUTED = "muted"
 
         /** Session-extras keys the UI reads. The timer's end is an
@@ -452,12 +571,19 @@ class PlaybackService : MediaSessionService() {
         const val EXTRA_TIMER_ENDS_AT = "timerEndsAt"
         const val EXTRA_OUTPUT_MODE = "outputMode"
         const val EXTRA_OUTPUT_LOCKED = "outputLocked"
+        const val EXTRA_SLEEP_TO_DEEP = "sleepToDeep"
         const val EXTRA_MUTED = "muted"
         const val EXTRA_ACTIVE_LAYERS = "activeLayers"
         const val TIMER_INACTIVE = -1L
 
         private const val TIMER_FADE_MS = 4000L
+
+        /** The glide into Deep Sleep: its length, how often volumes are stepped, and the built-in mix it aims for. */
+        private const val GLIDE_MS = 15_000L
+        private const val GLIDE_TICK_MS = 500L
+        private const val DEEP_SLEEP_PRESET = "Deep Sleep"
         private const val PREF_OUTPUT_MODE = "outputMode"
         private const val PREF_OUTPUT_LOCKED = "outputLocked"
+        private const val PREF_SLEEP_TO_DEEP = "sleepToDeep"
     }
 }

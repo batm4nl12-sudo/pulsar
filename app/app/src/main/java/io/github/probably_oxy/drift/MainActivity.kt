@@ -361,6 +361,8 @@ fun MixerScreen(
                     enabled = mixer.connected && (mixer.activeIds.isNotEmpty() || mixer.timerRunning),
                     onPick = { mixer.setTimer(it) },
                     onCancel = { mixer.cancelTimer() },
+                    deepSleepOn = mixer.sleepToDeep,
+                    onDeepSleepToggle = { mixer.setSleepDeep(!mixer.sleepToDeep) },
                     modifier = Modifier.entrance(45),
                 )
             }

@@ -162,9 +162,10 @@ class PlaybackEngine(private val context: Context) {
         onStateChanged?.invoke()
     }
 
-    fun removeLayer(id: String) {
+    /** Take the layer out of the mix; it eases out over [fadeMs] (the Deep Sleep glide uses a long one). */
+    fun removeLayer(id: String, fadeMs: Long = LayerPlayback.REMOVE_FADE_MS) {
         val layer = layers.remove(id) ?: return
-        layer.releaseWithFadeOut() // ease out rather than hard-cutting a loud moment
+        layer.releaseWithFadeOut(fadeMs) // ease out rather than hard-cutting a loud moment
         if (layers.isEmpty()) {
             masterPlaying = false
             muted = false // an emptied mix starts fresh — never silently muted

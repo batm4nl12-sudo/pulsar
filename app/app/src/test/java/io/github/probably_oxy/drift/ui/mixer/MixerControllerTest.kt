@@ -32,9 +32,10 @@ class MixerControllerTest {
         var mutedNow = false
         var output = OutputMode.SPEAKER
         var locked = false
+        var sleepDeep = false
 
         fun publish() {
-            mixer.applySessionState(-1L, output, mutedNow, layers.values.toList(), locked)
+            mixer.applySessionState(-1L, output, mutedNow, layers.values.toList(), locked, sleepDeep)
         }
 
         private fun changed(call: String) {
@@ -69,6 +70,11 @@ class MixerControllerTest {
         override fun setOutputLocked(locked: Boolean) {
             this.locked = locked
             changed("lock $locked")
+        }
+
+        override fun setSleepToDeep(on: Boolean) {
+            sleepDeep = on
+            changed("sleepDeep $on")
         }
 
         override fun setMuted(muted: Boolean) {
@@ -238,6 +244,28 @@ class MixerControllerTest {
         mixer.setOutput(OutputMode.STEREO)
         mixer.setOutputLock(true)
         assertEquals(OutputMode.STEREO, mixer.outputMode)
+    }
+
+    // ── sleep timer → Deep Sleep ─────────────────────────────────────
+
+    @Test
+    fun sleepDeep_followsTheServiceEcho() {
+        val (mixer, service) = connected()
+        assertFalse(mixer.sleepToDeep)
+        mixer.setSleepDeep(true)
+        assertTrue(service.sleepDeep)
+        assertTrue(mixer.sleepToDeep)
+        mixer.setSleepDeep(false)
+        assertFalse(service.sleepDeep)
+        assertFalse(mixer.sleepToDeep)
+    }
+
+    @Test
+    fun sleepDeep_isOptimistic_whileTheEchoIsInFlight() {
+        val (mixer, service) = connected(echo = false)
+        mixer.setSleepDeep(true)
+        assertTrue(mixer.sleepToDeep)
+        assertEquals("sleepDeep true", service.calls.last())
     }
 
     // ── mute / stop / presets ──────────────────────────────────────────────

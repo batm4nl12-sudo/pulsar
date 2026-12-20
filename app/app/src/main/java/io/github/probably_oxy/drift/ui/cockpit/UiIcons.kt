@@ -53,11 +53,12 @@ fun IconVolumeMute(tint: Color, modifier: Modifier = Modifier, size: Dp = 18.dp)
         line(20.5f, 9.5f, 15.5f, 14.5f)
     }
 
-/** Crescent moon (sleep timer). */
+/** Crescent moon (Deep Sleep switch): the outer edge and the cut-out edge meet at both tips. */
 @Composable
 fun IconMoon(tint: Color, modifier: Modifier = Modifier, size: Dp = 18.dp) =
     CockpitIcon(tint, size, modifier) {
-        arc(13.5f, 12f, 8f, 55f, 250f)
+        arc(12f, 12f, 9f, 5f, 260f)
+        arc(16.82f, 7.17f, 7f, 53.4f, 163.2f)
     }
 
 /** Padlock (output lock): closed = locked, shackle lifted = unlocked. */

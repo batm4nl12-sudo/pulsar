@@ -47,7 +47,8 @@ lands. Full attribution is in [CREDITS.md](CREDITS.md).
 - Mute the whole mix without tearing it down; Stop All clears it.
 - Built-in presets plus save/recall/delete of your own mixes.
 - Sleep timer (15 / 30 / 60 / 90 minutes) that fades out at zero and keeps
-  counting with the screen off.
+  counting with the screen off. A moon switch under the info button swaps the
+  fade-out for a glide into the Deep Sleep mix, which then plays until you stop it.
 - Output voicing for phone speaker, external speakers, or headphones.
 - Background playback with lock-screen and notification media controls.
 - Live theme switching (Phosphor / Amber / Ice / Mono, plus the light

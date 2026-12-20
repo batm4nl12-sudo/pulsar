@@ -50,6 +50,7 @@ import io.github.probably_oxy.drift.data.Preset
 import io.github.probably_oxy.drift.ui.cockpit.AsciiSpinner
 import io.github.probably_oxy.drift.ui.cockpit.IconLock
 import io.github.probably_oxy.drift.ui.cockpit.IconMenu
+import io.github.probably_oxy.drift.ui.cockpit.IconMoon
 import io.github.probably_oxy.drift.ui.cockpit.IconVolume
 import io.github.probably_oxy.drift.ui.cockpit.IconVolumeMute
 import io.github.probably_oxy.drift.ui.cockpit.InfoButton
@@ -189,7 +190,8 @@ private fun StopButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier
     }
 }
 
-/** Compact sleep-timer panel: moon + SLEEP, idle chips or running countdown, and an info strip. */
+/** Compact sleep-timer panel: SLEEP, idle chips or running countdown, the info button with the Deep Sleep
+ *  switch under it, and an info strip. */
 @Composable
 internal fun SleepPanel(
     /** Timer end on the SystemClock.elapsedRealtime clock; TIMER_INACTIVE = off. */
@@ -197,6 +199,8 @@ internal fun SleepPanel(
     enabled: Boolean,
     onPick: (Int) -> Unit,
     onCancel: () -> Unit,
+    deepSleepOn: Boolean,
+    onDeepSleepToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalDriftColors.current
@@ -211,26 +215,41 @@ internal fun SleepPanel(
             .padding(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("SLEEP", color = colors.greenDim, fontFamily = ShareTechMono, fontSize = 13.sp, letterSpacing = 4.sp)
-            Spacer(Modifier.weight(1f))
+            // The label takes the width that is left and is clipped first on a narrow screen or with a
+            // large font; the controls on the right are never squeezed.
+            Text(
+                "SLEEP",
+                color = colors.greenDim,
+                fontFamily = ShareTechMono,
+                fontSize = 13.sp,
+                letterSpacing = 4.sp,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f),
+            )
             if (running) {
                 SleepCountdown(endsAt)
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(8.dp))
                 Chip("✕", enabled = true, onClick = onCancel, description = "Cancel sleep timer")
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     listOf(15, 30, 60, 90).forEach { m ->
                         Chip("$m", enabled = enabled, onClick = { onPick(m) }, description = "Sleep in $m minutes")
                     }
                 }
             }
             Spacer(Modifier.width(8.dp))
-            InfoButton(onClick = { infoOpen = !infoOpen }, label = "About the sleep timer")
+            // Info on top, the Deep Sleep switch right under it: together they are as tall as the output buttons.
+            Column(
+                modifier = Modifier.height(40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                InfoButton(onClick = { infoOpen = !infoOpen }, label = "About the sleep timer")
+                DeepSleepButton(on = deepSleepOn, onClick = onDeepSleepToggle)
+            }
         }
-        InfoStrip(
-            open = infoOpen,
-            text = "▸ SLEEP TIMER · fades the mix out and stops playback when the countdown reaches zero.",
-        )
+        InfoStrip(open = infoOpen, text = sleepInfo(deepSleepOn))
     }
 }
 
@@ -267,7 +286,7 @@ private fun Chip(label: String, enabled: Boolean, onClick: () -> Unit, descripti
             .border(1.dp, colors.cardLine, RoundedCornerShape(6.dp))
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
-            .padding(horizontal = 10.dp, vertical = 7.dp),
+            .padding(horizontal = 7.dp, vertical = 7.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = if (enabled) colors.greenDim else colors.greenFaint, fontFamily = JetBrainsMono, fontSize = 12.sp, letterSpacing = 1.sp)
@@ -306,7 +325,7 @@ internal fun OutputPanel(
                 softWrap = false,
                 modifier = Modifier.weight(1f),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.selectableGroup()) {
                 OutputMode.entries.forEach { mode ->
                     OutputButton(mode = mode, selected = mode == selected, onClick = { onSelect(mode) })
                 }
@@ -332,7 +351,7 @@ private fun OutputButton(mode: OutputMode, selected: Boolean, onClick: () -> Uni
     val tint = if (selected) colors.greenBright else colors.greenDim
     Box(
         modifier = Modifier
-            .size(width = 46.dp, height = 40.dp)
+            .size(width = 40.dp, height = 40.dp)
             .clip(RoundedCornerShape(6.dp))
             .background(if (selected) colors.greenBright.copy(alpha = 0.08f) else Color.Transparent)
             .border(1.dp, if (selected) colors.greenBright else colors.cardLine, RoundedCornerShape(6.dp))
@@ -367,6 +386,39 @@ private fun LockButton(locked: Boolean, onClick: () -> Unit) {
     ) {
         IconLock(locked = locked, tint = tint, size = 12.dp)
     }
+}
+
+/** The Deep Sleep switch, stacked under the info button: lit moon = at zero the timer glides into Deep Sleep. */
+@Composable
+private fun DeepSleepButton(on: Boolean, onClick: () -> Unit) {
+    val colors = LocalDriftColors.current
+    val tint = if (on) colors.greenBright else colors.greenMid
+    Box(
+        modifier = Modifier
+            .size(width = 22.dp, height = 16.dp)
+            .clip(RoundedCornerShape(3.dp))
+            .background(if (on) colors.greenBright.copy(alpha = 0.08f) else Color.Transparent)
+            .border(1.dp, if (on) colors.greenBright else colors.greenLine, RoundedCornerShape(3.dp))
+            .toggleable(value = on, role = Role.Switch, onValueChange = { onClick() })
+            .semantics { contentDescription = if (on) "Deep Sleep after timer on" else "Deep Sleep after timer off" },
+        contentAlignment = Alignment.Center,
+    ) {
+        IconMoon(tint = tint, size = 12.dp)
+    }
+}
+
+private fun sleepInfo(deepSleepOn: Boolean): String {
+    val timer = if (deepSleepOn) {
+        "▸ SLEEP TIMER · when the countdown reaches zero the mix glides into Deep Sleep (brown rumble, Delta waves) and keeps playing until you stop it."
+    } else {
+        "▸ SLEEP TIMER · fades the mix out and stops playback when the countdown reaches zero."
+    }
+    val moon = if (deepSleepOn) {
+        "▸ MOON · on — switch it off to fade out and stop instead."
+    } else {
+        "▸ MOON · off — switch it on to glide into the Deep Sleep mix at zero instead of stopping."
+    }
+    return timer + "\n" + moon
 }
 
 private fun outputInfo(mode: OutputMode, locked: Boolean): String {

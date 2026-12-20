@@ -49,6 +49,7 @@ interface MixerSession {
     fun cancelTimer()
     fun setOutputMode(mode: OutputMode)
     fun setOutputLocked(locked: Boolean)
+    fun setSleepToDeep(on: Boolean)
     fun setMuted(muted: Boolean)
     fun applyPreset(preset: Preset)
     fun stop()
@@ -86,6 +87,9 @@ class MixerController(
         private set
     /** True while the service keeps the output mode fixed (no switching on plug/unplug). */
     var outputLocked by mutableStateOf(false)
+        private set
+    /** True while the sleep timer hands over to the Deep Sleep mix instead of stopping playback. */
+    var sleepToDeep by mutableStateOf(false)
         private set
 
     val activeIds = mutableStateListOf<String>()
@@ -139,10 +143,12 @@ class MixerController(
         muted: Boolean,
         activeLayers: List<PresetLayer>?,
         outputLocked: Boolean = false,
+        sleepToDeep: Boolean = false,
     ) {
         this.timerEndsAt = timerEndsAt
         this.outputMode = outputMode
         this.outputLocked = outputLocked
+        this.sleepToDeep = sleepToDeep
         this.muted = muted
         if (activeLayers != null) applyActiveLayers(activeLayers)
     }
@@ -220,6 +226,12 @@ class MixerController(
     fun setOutputLock(locked: Boolean) {
         outputLocked = locked // optimistic; the service echoes it back via extras
         session?.setOutputLocked(locked)
+    }
+
+    /** Turn the sleep timer's hand-over to the Deep Sleep mix on or off. */
+    fun setSleepDeep(on: Boolean) {
+        sleepToDeep = on // optimistic; the service echoes it back via extras
+        session?.setSleepToDeep(on)
     }
 
     // Mute: silence the mix (effective volume 0) while every layer keeps running
@@ -350,6 +362,12 @@ private class MediaControllerSession(private val controller: MediaController) : 
             Bundle().apply { putBoolean(PlaybackService.KEY_OUTPUT_LOCKED, locked) },
         )
 
+    override fun setSleepToDeep(on: Boolean) =
+        send(
+            PlaybackService.ACTION_SET_SLEEP_TO_DEEP,
+            Bundle().apply { putBoolean(PlaybackService.KEY_SLEEP_TO_DEEP, on) },
+        )
+
     override fun setMuted(muted: Boolean) =
         send(
             PlaybackService.ACTION_SET_MUTE,
@@ -377,6 +395,7 @@ private fun MixerController.applyExtras(extras: Bundle) {
         outputMode = OutputMode.fromName(extras.getString(PlaybackService.EXTRA_OUTPUT_MODE)),
         muted = extras.getBoolean(PlaybackService.EXTRA_MUTED, false),
         outputLocked = extras.getBoolean(PlaybackService.EXTRA_OUTPUT_LOCKED, false),
+        sleepToDeep = extras.getBoolean(PlaybackService.EXTRA_SLEEP_TO_DEEP, false),
         activeLayers = extras.getString(PlaybackService.EXTRA_ACTIVE_LAYERS)?.let { json ->
             runCatching {
                 PresetStore.DriftJson.decodeFromString<List<PresetLayer>>(json)
