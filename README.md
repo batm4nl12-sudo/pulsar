@@ -52,6 +52,9 @@ lands. Full attribution is in [CREDITS.md](CREDITS.md).
   fade-out for a glide into the Deep Sleep mix, which then plays until you stop it.
 - Output voicing for phone speaker, external speakers, or headphones.
 - Background playback with lock-screen and notification media controls.
+- Home-screen widget: a player strip (mix name, play/pause, stop) that grows mix buttons when it is
+  resized taller. The mixes are picked when the widget is added, and the look follows the theme
+  picked in the app.
 - Live theme switching (Phosphor / Amber / Ice / Mono, plus the light
   Daylight theme), automatic light/dark switching (follow the system or a
   schedule), and per-effect motion toggles.
@@ -117,7 +120,8 @@ drift-audio/
 │       ├── java/io/github/probably_oxy/drift/
 │       │   ├── audio/    SoundSource, mixer engine, MediaSessionService
 │       │   ├── data/     Catalogue, presets, settings
-│       │   └── ui/       Compose screens, cockpit components, theme
+│       │   ├── ui/       Compose screens, cockpit components, theme
+│       │   └── widget/   Home-screen widget (player strip, mix buttons)
 │       ├── res/raw/      Bundled audio segments the app plays
 │       └── assets/       Bundled font licences (OFL)
 ├── docs/                 Screenshots

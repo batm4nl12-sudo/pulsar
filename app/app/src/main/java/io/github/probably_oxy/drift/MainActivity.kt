@@ -188,6 +188,12 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) hideStatusBar()
     }
+
+    // 0.6.25-pulsar: the home-screen widget wears the theme picked here; redraw it on the way out.
+    override fun onStop() {
+        super.onStop()
+        io.github.probably_oxy.drift.widget.PulsarWidget.refresh(applicationContext)
+    }
 }
 
 /** When a theme override expires: the next scheduled switch, or for SYSTEM

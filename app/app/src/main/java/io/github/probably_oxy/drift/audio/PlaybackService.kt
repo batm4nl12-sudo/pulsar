@@ -140,6 +140,8 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         mediaSession = null
+        // 0.6.25-pulsar: the widget must not keep saying "playing" once the service is gone.
+        io.github.probably_oxy.drift.widget.PulsarWidget.onServiceState(applicationContext, false, false, null, null)
         super.onDestroy()
     }
 
@@ -301,6 +303,10 @@ class PlaybackService : MediaSessionService() {
         }
         player.subtitle = notificationSubtitle()
         player.title = notificationTitle()
+        // 0.6.25-pulsar: the home-screen widget shows what plays; it only redraws when this changes.
+        io.github.probably_oxy.drift.widget.PulsarWidget.onServiceState(
+            applicationContext, engine.isPlaying, engine.hasLayers, player.title, player.subtitle,
+        )
     }
 
     /** Preset last applied by name while its exact sounds are still playing. */

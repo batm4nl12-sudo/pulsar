@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.6.25-pulsar: home-screen widget strings and the window theme of its invisible button handler. -->
+<resources>
+    <string name="widget_label">Pulsar mixer</string>
+    <string name="widget_description">Play, pause or stop the mix and start your favourite mixes.</string>
+
+    <!-- No window at all: the widget buttons open this for a moment, then it closes (WidgetActionActivity). -->
+    <style name="Theme.Pulsar.Trampoline" parent="android:Theme.Translucent.NoTitleBar">
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

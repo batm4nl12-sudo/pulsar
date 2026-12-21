@@ -1,0 +1,125 @@
+package io.github.probably_oxy.drift.widget
+
+import io.github.probably_oxy.drift.data.PresetLibrary
+import io.github.probably_oxy.drift.ui.theme.DaylightColors
+import io.github.probably_oxy.drift.ui.theme.PhosphorColors
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// 0.6.25-pulsar widget tests
+
+/** The widget's small decisions: how many mix buttons fit, what play starts, what it says, its colours. */
+class WidgetPlanTest {
+
+    private val six = listOf("a", "b", "c", "d", "e", "f")
+
+    @Test
+    fun heightDecidesHowManyRowsOfMixButtonsShow() {
+        assertEquals(0, WidgetPlan.mixRows(0))
+        assertEquals(0, WidgetPlan.mixRows(109))
+        assertEquals(1, WidgetPlan.mixRows(110))
+        assertEquals(1, WidgetPlan.mixRows(164))
+        assertEquals(2, WidgetPlan.mixRows(165))
+        assertEquals(2, WidgetPlan.mixRows(700))
+    }
+
+    @Test
+    fun twoRowsShareTheMixesEvenly() {
+        assertEquals(listOf(listOf("a", "b", "c"), listOf("d", "e", "f")), WidgetPlan.splitRows(six, 2))
+        assertEquals(listOf(listOf("a", "b", "c"), listOf("d", "e")), WidgetPlan.splitRows(six.take(5), 2))
+        assertEquals(listOf(listOf("a", "b"), listOf("c", "d")), WidgetPlan.splitRows(six.take(4), 2))
+        assertEquals(listOf(listOf("a", "b", "c")), WidgetPlan.splitRows(six.take(3), 2))
+        assertEquals(listOf(listOf("a")), WidgetPlan.splitRows(six.take(1), 2))
+    }
+
+    @Test
+    fun oneRowShowsTheFirstThree() {
+        assertEquals(listOf(listOf("a", "b", "c")), WidgetPlan.splitRows(six, 1))
+        assertEquals(listOf(listOf("a", "b")), WidgetPlan.splitRows(six.take(2), 1))
+    }
+
+    @Test
+    fun noRowsOrNoMixesShowNoButtons() {
+        assertEquals(emptyList<List<String>>(), WidgetPlan.splitRows(six, 0))
+        assertEquals(emptyList<List<String>>(), WidgetPlan.splitRows(emptyList(), 2))
+    }
+
+    @Test
+    fun moreThanSixMixesAreCutOff() {
+        val nine = (1..9).map { it.toString() }
+        assertEquals(listOf(listOf("1", "2", "3"), listOf("4", "5", "6")), WidgetPlan.splitRows(nine, 2))
+        assertEquals(WidgetPlan.MAX_MIXES, WidgetPlan.cleanSelection(nine, nine.toSet()).size)
+    }
+
+    @Test
+    fun aSelectionKeepsOnlyExistingMixesOnceEach() {
+        val available = setOf("Deep Sleep", "Cabin Fire")
+        assertEquals(
+            listOf("Cabin Fire", "Deep Sleep"),
+            WidgetPlan.cleanSelection(listOf("Cabin Fire", "Gone", "Deep Sleep", "Cabin Fire"), available),
+        )
+    }
+
+    @Test
+    fun theDefaultMixesAreAllBuiltInOrPlaceMixes() {
+        val builtIn = PresetLibrary.builtIn.map { it.name }.toSet()
+        // The Rainy Cafe is a place mix, delivered into the user's own mixes; the rest are built in.
+        assertEquals(setOf("The Rainy Cafe"), WidgetPlan.DEFAULT_MIXES.filter { it !in builtIn }.toSet())
+    }
+
+    @Test
+    fun playStartsTheLastMixIfItStillExistsElseTheFirstOnTheWidget() {
+        val available = setOf("A", "B", "C")
+        assertEquals("C", WidgetPlan.playTarget("C", listOf("A", "B"), available))
+        assertEquals("A", WidgetPlan.playTarget("Rain + Thunder +1", listOf("A", "B"), available))
+        assertEquals("A", WidgetPlan.playTarget(null, listOf("A", "B"), available))
+        assertEquals("B", WidgetPlan.playTarget("Gone", listOf("Gone too", "B"), available))
+        assertNull(WidgetPlan.playTarget(null, emptyList(), available))
+    }
+
+    @Test
+    fun theStatusLineSaysWhatIsGoingOn() {
+        assertEquals("stopped", WidgetPlan.statusLine(WidgetPlayState()))
+        assertEquals(
+            "3 sounds \u00B7 timer 42m",
+            WidgetPlan.statusLine(WidgetPlayState(playing = true, hasLayers = true, subtitle = "3 sounds \u00B7 timer 42m")),
+        )
+        assertEquals(
+            "paused \u00B7 2 sounds",
+            WidgetPlan.statusLine(WidgetPlayState(playing = false, hasLayers = true, subtitle = "2 sounds")),
+        )
+        assertEquals("playing", WidgetPlan.statusLine(WidgetPlayState(playing = true, hasLayers = true)))
+        assertEquals("paused", WidgetPlan.statusLine(WidgetPlayState(playing = false, hasLayers = true, subtitle = " ")))
+    }
+
+    @Test
+    fun blendingLaysATranslucentColourOverTheBackground() {
+        assertEquals(0xFF123456.toInt(), blend(0xFF123456.toInt(), 0xFF000000.toInt()))
+        assertEquals(0xFF808080.toInt(), blend(0x80FFFFFF.toInt(), 0xFF000000.toInt()))
+        assertEquals(0xFF000000.toInt(), blend(0x00FFFFFF.toInt(), 0xFF000000.toInt()))
+        assertEquals(0xFFFFFFFF.toInt(), blend(0x00FFFFFF.toInt(), 0xFFFFFFFF.toInt()))
+    }
+
+    @Test
+    fun everyWidgetColourIsOpaque() {
+        for (colors in listOf(PhosphorColors, DaylightColors)) {
+            val p = widgetPalette(colors)
+            val all = listOf(
+                p.bg, p.bgLine, p.tile, p.tileLine, p.tileOn, p.tileOnLine, p.tileText, p.tileTextOn,
+                p.titlePlaying, p.titlePaused, p.titleIdle, p.sub, p.playIcon, p.playLine,
+                p.stopFill, p.stopLine, p.stopIcon,
+            )
+            all.forEach { assertEquals(0xFF, (it ushr 24) and 0xFF) }
+        }
+    }
+
+    @Test
+    fun theWidgetKeepsTheAppsBackgroundAndItsLitColour() {
+        val p = widgetPalette(PhosphorColors)
+        assertEquals(0xFF060A07.toInt(), p.bg)
+        assertEquals(0xFF2FE04A.toInt(), p.titlePlaying)
+        assertTrue(widgetPalette(DaylightColors).bg != p.bg)
+    }
+}
