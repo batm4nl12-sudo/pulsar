@@ -18,8 +18,9 @@ class WidgetPlanTest {
     @Test
     fun heightDecidesHowManyRowsOfMixButtonsShow() {
         assertEquals(0, WidgetPlan.mixRows(0))
-        assertEquals(0, WidgetPlan.mixRows(109))
-        assertEquals(1, WidgetPlan.mixRows(110))
+        assertEquals(0, WidgetPlan.mixRows(49))
+        assertEquals(1, WidgetPlan.mixRows(50))
+        assertEquals(1, WidgetPlan.mixRows(93))
         assertEquals(1, WidgetPlan.mixRows(164))
         assertEquals(2, WidgetPlan.mixRows(165))
         assertEquals(2, WidgetPlan.mixRows(700))
@@ -34,10 +35,39 @@ class WidgetPlanTest {
         assertEquals(listOf(listOf("a")), WidgetPlan.splitRows(six.take(1), 2))
     }
 
+    // 0.6.26-pulsar: the one-row (compact) layout holds every mix, up to six.
     @Test
-    fun oneRowShowsTheFirstThree() {
-        assertEquals(listOf(listOf("a", "b", "c")), WidgetPlan.splitRows(six, 1))
+    fun oneRowShowsAllTheMixes() {
+        assertEquals(listOf(six), WidgetPlan.splitRows(six, 1))
         assertEquals(listOf(listOf("a", "b")), WidgetPlan.splitRows(six.take(2), 1))
+        assertEquals(listOf(six), WidgetPlan.splitRows(six + "g", 1))
+    }
+
+    // A fake ruler: every letter is half a size unit wide.
+    private val halfWidth: (Float, String) -> Float = { sp, text -> text.length * sp * 0.5f }
+
+    @Test
+    fun aLabelTakesTheBiggestSizeThatFitsInTwoLines() {
+        val sizes = WidgetPlan.LABEL_SIZES
+        assertEquals(WidgetPlan.Label("Ignition", 9f), WidgetPlan.fitLabel("Ignition", 40f, sizes, halfWidth))
+        assertEquals(WidgetPlan.Label("Meditation Deck", 8f), WidgetPlan.fitLabel("Meditation Deck", 40f, sizes, halfWidth))
+        assertEquals(WidgetPlan.Label("The Rainy Cafe", 8.5f), WidgetPlan.fitLabel("The Rainy Cafe", 40f, sizes, halfWidth))
+        assertEquals(WidgetPlan.Label("Fire", 9f), WidgetPlan.fitLabel("  Fire ", 40f, sizes, halfWidth))
+    }
+
+    @Test
+    fun aWordThatFitsAtNoSizeIsClippedNotBroken() {
+        assertEquals(
+            WidgetPlan.Label("Atmosph\u2026 Cruise", 7f),
+            WidgetPlan.fitLabel("Atmospheric Cruise", 30f, WidgetPlan.LABEL_SIZES, halfWidth),
+        )
+    }
+
+    @Test
+    fun theCompactLabelAreaIsTheButtonLessPaddingAndGaps() {
+        assertEquals(39.33f, WidgetPlan.compactLabelDp(292, 6), 0.01f)
+        assertEquals(86.67f, WidgetPlan.compactLabelDp(292, 3), 0.01f)
+        assertEquals(WidgetPlan.compactLabelDp(280, 6), WidgetPlan.compactLabelDp(0, 6), 0.001f)
     }
 
     @Test

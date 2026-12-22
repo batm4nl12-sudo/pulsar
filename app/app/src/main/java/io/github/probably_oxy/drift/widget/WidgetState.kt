@@ -21,13 +21,18 @@ internal data class WidgetPlayState(
 )
 
 internal object WidgetPlan {
-    /** Mix buttons one widget can hold, and how many of them sit in a row. */
+    /** Mix buttons one widget can hold, and how many of them sit in a row of the two-row layout. */
     const val MAX_MIXES = 6
     const val PER_ROW = 3
 
+    // 0.6.26-pulsar: one row is the compact layout (all six buttons, small) and starts as soon as the
+    // widget is one cell tall; two rows (three buttons each) start where they always did.
     /** Widget height (dp) from which one / two rows of mix buttons fit under the player strip. */
-    const val ONE_ROW_MIN_DP = 110
+    const val ONE_ROW_MIN_DP = 50
     const val TWO_ROWS_MIN_DP = 165
+
+    /** Label sizes (sp) tried on the compact row, largest first. */
+    val LABEL_SIZES: List<Float> = listOf(9f, 8.5f, 8f, 7.5f, 7f)
 
     /** The mixes a new widget starts with (those that exist); the setup screen changes them. */
     val DEFAULT_MIXES: List<String> = listOf("Deep Sleep", "Focus Field", "Cabin Fire", "The Rainy Cafe")
@@ -40,16 +45,79 @@ internal object WidgetPlan {
     }
 
     /**
-     * The mix names laid out over [rows] rows of at most [PER_ROW] buttons. One row shows the
-     * first three; two rows share the names evenly (4 = 2 + 2, 5 = 3 + 2, 6 = 3 + 3).
+     * The mix names laid out over [rows] rows. One row (the compact layout) holds all of them, up to
+     * six; two rows share the names evenly with at most [PER_ROW] a row (4 = 2 + 2, 5 = 3 + 2, 6 = 3 + 3).
      */
     fun splitRows(names: List<String>, rows: Int): List<List<String>> {
         if (rows <= 0 || names.isEmpty()) return emptyList()
         val capped = names.take(MAX_MIXES)
-        if (rows == 1) return listOf(capped.take(PER_ROW))
+        if (rows == 1) return listOf(capped)
         if (capped.size <= PER_ROW) return listOf(capped)
         val first = (capped.size + 1) / 2
         return listOf(capped.take(first), capped.drop(first))
+    }
+
+    // 0.6.26-pulsar: labels on the compact row. Six buttons share the widget's width, so each label is
+    // written at the biggest size that fits its button (PulsarWidget measures the real text).
+
+    /**
+     * Width (dp) of one button's label on the compact row: the widget's width less the frame padding
+     * (4 dp a side), the gaps between buttons (3 dp) and the label's own padding (2 dp a side), with
+     * 1 dp to spare. [count] buttons share the row; an unknown width ([widgetWidthDp] 0) counts as 280.
+     */
+    fun compactLabelDp(widgetWidthDp: Int, count: Int): Float {
+        val width = if (widgetWidthDp > 0) widgetWidthDp else 280
+        val n = maxOf(count, 1)
+        return (width - 8f - 3f * n) / n - 5f
+    }
+
+    /** A button's label: the text to write and its size in sp. */
+    data class Label(val text: String, val sp: Float)
+
+    /**
+     * How to write [name] on a button whose label area is [width] wide: the biggest of [sizes] (largest
+     * first) at which no word is wider than the area and the name needs at most two lines. When no size
+     * does that, the smallest is used and a word that is still too wide is clipped with an ellipsis, so
+     * a word is never broken in the middle. [measure] gives the width of a text at a size, in the same
+     * unit as [width].
+     */
+    fun fitLabel(name: String, width: Float, sizes: List<Float>, measure: (Float, String) -> Float): Label {
+        val words = name.split(' ').filter { it.isNotEmpty() }
+        if (words.isEmpty() || sizes.isEmpty()) return Label(name, sizes.firstOrNull() ?: 9f)
+        for (sp in sizes) {
+            if (lineCount(words, width) { measure(sp, it) } <= 2) return Label(words.joinToString(" "), sp)
+        }
+        val smallest = sizes.last()
+        return Label(words.joinToString(" ") { word -> clip(word, width) { measure(smallest, it) } }, smallest)
+    }
+
+    /** Lines [words] take when broken only between words; [Int.MAX_VALUE] if a word alone is wider than [width]. */
+    private fun lineCount(words: List<String>, width: Float, measure: (String) -> Float): Int {
+        val space = measure(" ")
+        var lines = 1
+        var used = 0f
+        var empty = true
+        for (word in words) {
+            val w = measure(word)
+            if (w > width) return Int.MAX_VALUE
+            val joined = if (empty) w else used + space + w
+            if (joined <= width) {
+                used = joined
+            } else {
+                lines++
+                used = w
+            }
+            empty = false
+        }
+        return lines
+    }
+
+    /** [word] cut short, with an ellipsis, until it is no wider than [width]. */
+    private fun clip(word: String, width: Float, measure: (String) -> Float): String {
+        if (measure(word) <= width) return word
+        var n = word.length - 1
+        while (n > 1 && measure(word.substring(0, n) + "\u2026") > width) n--
+        return word.substring(0, n) + "\u2026"
     }
 
     /** The picked mixes that still exist, in the order picked, without repeats, at most [MAX_MIXES]. */

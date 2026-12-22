@@ -52,9 +52,9 @@ lands. Full attribution is in [CREDITS.md](CREDITS.md).
   fade-out for a glide into the Deep Sleep mix, which then plays until you stop it.
 - Output voicing for phone speaker, external speakers, or headphones.
 - Background playback with lock-screen and notification media controls.
-- Home-screen widget: a player strip (mix name, play/pause, stop) that grows mix buttons when it is
-  resized taller. The mixes are picked when the widget is added, and the look follows the theme
-  picked in the app.
+- Home-screen widget: a player strip (mix name, play/pause, stop) with the mix buttons under it:
+  one small row of up to six on a widget one cell tall, two rows of three when it is taller. The
+  mixes are picked when the widget is added, and the look follows the theme picked in the app.
 - Live theme switching (Phosphor / Amber / Ice / Mono, plus the light
   Daylight theme), automatic light/dark switching (follow the system or a
   schedule), and per-effect motion toggles.

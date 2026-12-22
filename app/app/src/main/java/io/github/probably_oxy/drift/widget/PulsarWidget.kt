@@ -5,9 +5,11 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import io.github.probably_oxy.drift.MainActivity
@@ -17,7 +19,8 @@ import io.github.probably_oxy.drift.ui.theme.ThemePreset
 
 /**
  * Pulsar widget (0.6.25-pulsar): the home-screen widget. One widget, resizable: a player strip
- * (mix name, play/pause, stop) that grows mix buttons when it is tall enough. It is drawn with
+ * (mix name, play/pause, stop) with mix buttons under it: one small row of up to six on a widget one
+ * cell tall (its own compact layout, 0.6.26-pulsar), two rows of three when it is taller. It is drawn with
  * RemoteViews and takes its colours from the theme picked in the app.
  *
  * The playback service reports its state through [onServiceState]; the widget's buttons start
@@ -109,7 +112,11 @@ object PulsarWidget {
         available: Set<String>,
         lastTitle: String?,
     ): RemoteViews {
-        val v = RemoteViews(context.packageName, R.layout.pulsar_widget)
+        // 0.6.26-pulsar: a widget one cell tall (one row of mix buttons) has its own compact layout.
+        val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+        val mixRows = WidgetPlan.mixRows(heightDp)
+        val compact = mixRows == 1
+        val v = RemoteViews(context.packageName, if (compact) R.layout.pulsar_widget_compact else R.layout.pulsar_widget)
         val picks = WidgetPlan.cleanSelection(WidgetStore.mixesOf(context, widgetId) ?: WidgetPlan.DEFAULT_MIXES, available)
         val target = WidgetPlan.playTarget(lastTitle, picks, available)
         val loaded = play.hasLayers
@@ -167,33 +174,66 @@ object PulsarWidget {
             )
         }
 
-        // Mix buttons: none on a one-row widget, one or two rows when it is taller.
-        val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val rows = WidgetPlan.splitRows(picks, WidgetPlan.mixRows(heightDp))
-        for (r in 0 until ROWS.size) {
-            val names = rows.getOrNull(r) ?: emptyList()
-            v.setViewVisibility(ROWS[r], if (names.isEmpty()) View.GONE else View.VISIBLE)
-            for (c in 0 until WidgetPlan.PER_ROW) {
-                val slot = r * WidgetPlan.PER_ROW + c
-                val name = names.getOrNull(c)
-                if (name == null) {
-                    v.setViewVisibility(MIX[slot], View.GONE)
-                    continue
+        // Mix buttons: none on the shortest widget; one row of up to six small buttons on a widget one
+        // cell tall (the compact layout, 0.6.26-pulsar); two rows of three when it is taller.
+        val rows = WidgetPlan.splitRows(picks, mixRows)
+        if (compact) {
+            val names = rows.firstOrNull() ?: emptyList()
+            val metrics = context.resources.displayMetrics
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+            val measure = { sp: Float, text: String ->
+                paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+                paint.measureText(text)
+            }
+            val widthDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+            val labelWidth = WidgetPlan.compactLabelDp(widthDp, names.size) * metrics.density
+            for (slot in 0 until WidgetPlan.MAX_MIXES) {
+                val name = names.getOrNull(slot)
+                bindMix(context, v, widgetId, pal, loaded, play, slot, name)
+                if (name == null) continue
+                // Each label gets the biggest size at which its words fit the narrow button.
+                val label = WidgetPlan.fitLabel(name, labelWidth, WidgetPlan.LABEL_SIZES, measure)
+                v.setTextViewText(MIX_TEXT[slot], label.text)
+                v.setTextViewTextSize(MIX_TEXT[slot], TypedValue.COMPLEX_UNIT_SP, label.sp)
+            }
+        } else {
+            for (r in 0 until ROWS.size) {
+                val names = rows.getOrNull(r) ?: emptyList()
+                v.setViewVisibility(ROWS[r], if (names.isEmpty()) View.GONE else View.VISIBLE)
+                for (c in 0 until WidgetPlan.PER_ROW) {
+                    bindMix(context, v, widgetId, pal, loaded, play, r * WidgetPlan.PER_ROW + c, names.getOrNull(c))
                 }
-                val on = loaded && play.title == name
-                v.setViewVisibility(MIX[slot], View.VISIBLE)
-                v.setTextViewText(MIX_TEXT[slot], name)
-                v.setTextColor(MIX_TEXT[slot], if (on) pal.tileTextOn else pal.tileText)
-                v.setInt(MIX_FILL[slot], "setColorFilter", if (on) pal.tileOn else pal.tile)
-                v.setInt(MIX_LINE[slot], "setColorFilter", if (on) pal.tileOnLine else pal.tileLine)
-                v.setContentDescription(MIX[slot], "Play $name")
-                v.setOnClickPendingIntent(
-                    MIX[slot],
-                    actionIntent(context, widgetId, WidgetActionActivity.ACTION_MIX, slot, name),
-                )
             }
         }
         return v
+    }
+
+    /** One mix button: its name, its colours (lit while that mix is the one playing) and its tap. A null [name] hides it. */
+    private fun bindMix(
+        context: Context,
+        v: RemoteViews,
+        widgetId: Int,
+        pal: WidgetPalette,
+        loaded: Boolean,
+        play: WidgetPlayState,
+        slot: Int,
+        name: String?,
+    ) {
+        if (name == null) {
+            v.setViewVisibility(MIX[slot], View.GONE)
+            return
+        }
+        val on = loaded && play.title == name
+        v.setViewVisibility(MIX[slot], View.VISIBLE)
+        v.setTextViewText(MIX_TEXT[slot], name)
+        v.setTextColor(MIX_TEXT[slot], if (on) pal.tileTextOn else pal.tileText)
+        v.setInt(MIX_FILL[slot], "setColorFilter", if (on) pal.tileOn else pal.tile)
+        v.setInt(MIX_LINE[slot], "setColorFilter", if (on) pal.tileOnLine else pal.tileLine)
+        v.setContentDescription(MIX[slot], "Play $name")
+        v.setOnClickPendingIntent(
+            MIX[slot],
+            actionIntent(context, widgetId, WidgetActionActivity.ACTION_MIX, slot, name),
+        )
     }
 
     /** Same intent the notification uses to open the app. */

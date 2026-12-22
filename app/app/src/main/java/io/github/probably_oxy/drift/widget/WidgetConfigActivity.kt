@@ -146,8 +146,9 @@ private fun WidgetConfigScreen(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Pick up to ${WidgetPlan.MAX_MIXES} mixes for the widget's buttons. A taller widget shows more " +
-                "of them. The numbers are the button order.",
+            // 0.6.26-pulsar: the widget shows every pick at any height now; a taller one shows them bigger.
+            text = "Pick up to ${WidgetPlan.MAX_MIXES} mixes for the widget's buttons. A taller widget shows " +
+                "them bigger. The numbers are the button order.",
             color = colors.textDim,
             fontFamily = JetBrainsMono,
             fontSize = 12.sp,
