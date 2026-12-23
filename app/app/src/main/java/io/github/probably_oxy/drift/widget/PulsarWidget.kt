@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.net.Uri
 import android.os.Bundle
@@ -80,27 +81,70 @@ object PulsarWidget {
         }
     }
 
-    /** Draw the given widgets (called by the provider and by [refresh]). */
+    /** Draw the given widgets (called by the provider and by [refresh]). Never throws (0.6.27-pulsar). */
     fun update(context: Context, manager: AppWidgetManager, ids: IntArray) {
         if (ids.isEmpty()) return
         val app = context.applicationContext
-        val palette = widgetPalette(chosenTheme(app).colors)
-        val available = WidgetMixes.all(app).map { it.name }.toSet()
-        val lastTitle = WidgetStore.lastTitle(app)
-        for (id in ids) {
-            try {
-                val views = build(app, id, manager.getAppWidgetOptions(id), palette, state, available, lastTitle)
-                manager.updateAppWidget(id, views)
-            } catch (e: Exception) {
-                Log.w(TAG, "widget $id not updated", e)
+        var failure: Exception? = null
+        try {
+            val palette = widgetPalette(chosenTheme(app).colors)
+            val available = WidgetMixes.all(app).map { it.name }.toSet()
+            val lastTitle = WidgetStore.lastTitle(app)
+            for (id in ids) {
+                try {
+                    val views = build(app, id, manager.getAppWidgetOptions(id), palette, state, available, lastTitle)
+                    manager.updateAppWidget(id, views)
+                } catch (e: Exception) {
+                    Log.w(TAG, "widget $id not updated", e)
+                    failure = e
+                }
             }
+        } catch (e: Exception) {
+            Log.w(TAG, "widgets not updated", e)
+            failure = e
         }
+        // The setup screen shows the last drawing error, so a widget that stays as it was can be diagnosed.
+        runCatching { WidgetStore.saveError(app, failure) }
     }
 
     /** The theme picked in the app (automatic light/dark switching is not followed here). */
     private fun chosenTheme(context: Context): ThemePreset {
         val name = SettingsStore(context).themeName
         return ThemePreset.entries.firstOrNull { it.name == name } ?: ThemePreset.PHOSPHOR
+    }
+
+    /**
+     * The widget's size (dp) as its launcher reported it, for the way the phone is held (0.6.27-pulsar).
+     * A launcher reports the sizes for both ways up and may leave numbers out; a 0 means unknown.
+     */
+    private fun sizeDp(context: Context, options: Bundle?): WidgetSize {
+        if (options == null) return WidgetSize(0, 0)
+        val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val width = WidgetPlan.widthDp(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+            landscape,
+        )
+        val height = WidgetPlan.heightDp(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+            landscape,
+        )
+        return WidgetSize(width, height)
+    }
+
+    /** For the setup screen: what the launcher reported for this widget, the layout that gives, and the last drawing error. */
+    internal fun diagnostics(context: Context, widgetId: Int): String {
+        val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+        val note = WidgetPlan.sizeNote(
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+            WidgetPlan.mixRows(sizeDp(context, options).heightDp),
+        )
+        val error = WidgetStore.lastError(context)
+        return if (error == null) note else note + "\nLast widget error: " + error
     }
 
     private fun build(
@@ -113,8 +157,10 @@ object PulsarWidget {
         lastTitle: String?,
     ): RemoteViews {
         // 0.6.26-pulsar: a widget one cell tall (one row of mix buttons) has its own compact layout.
-        val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
-        val mixRows = WidgetPlan.mixRows(heightDp)
+        // 0.6.27-pulsar: that is the default whatever the launcher reports (some report only the widget's
+        // minimum size, or nothing); two rows only when it says the widget is two cells tall or more.
+        val reported = sizeDp(context, options)
+        val mixRows = WidgetPlan.mixRows(reported.heightDp)
         val compact = mixRows == 1
         val v = RemoteViews(context.packageName, if (compact) R.layout.pulsar_widget_compact else R.layout.pulsar_widget)
         val picks = WidgetPlan.cleanSelection(WidgetStore.mixesOf(context, widgetId) ?: WidgetPlan.DEFAULT_MIXES, available)
@@ -174,8 +220,8 @@ object PulsarWidget {
             )
         }
 
-        // Mix buttons: none on the shortest widget; one row of up to six small buttons on a widget one
-        // cell tall (the compact layout, 0.6.26-pulsar); two rows of three when it is taller.
+        // Mix buttons: one row of up to six small buttons on a widget shorter than two cells (the compact
+        // layout, 0.6.26-pulsar); two rows of three when it is taller.
         val rows = WidgetPlan.splitRows(picks, mixRows)
         if (compact) {
             val names = rows.firstOrNull() ?: emptyList()
@@ -185,8 +231,7 @@ object PulsarWidget {
                 paint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
                 paint.measureText(text)
             }
-            val widthDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-            val labelWidth = WidgetPlan.compactLabelDp(widthDp, names.size) * metrics.density
+            val labelWidth = WidgetPlan.compactLabelDp(reported.widthDp, names.size) * metrics.density
             for (slot in 0 until WidgetPlan.MAX_MIXES) {
                 val name = names.getOrNull(slot)
                 bindMix(context, v, widgetId, pal, loaded, play, slot, name)

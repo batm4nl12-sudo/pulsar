@@ -77,6 +77,12 @@ class WidgetConfigActivity : ComponentActivity() {
         val available = (mine + builtIn).map { it.name }.toSet()
         val start = WidgetStore.mixesOf(this, widgetId) ?: WidgetPlan.DEFAULT_MIXES
         val initial = WidgetPlan.cleanSelection(start, available)
+        // 0.6.27-pulsar: for troubleshooting, the setup screen tells what the launcher reported about this widget's size.
+        val note = try {
+            PulsarWidget.diagnostics(this, widgetId)
+        } catch (e: Exception) {
+            ""
+        }
 
         setContent {
             val context = LocalContext.current
@@ -95,6 +101,7 @@ class WidgetConfigActivity : ComponentActivity() {
                     mine = mine,
                     builtIn = builtIn,
                     initial = initial,
+                    note = note,
                     onSave = { names -> save(names) },
                     onCancel = { finish() },
                 )
@@ -115,6 +122,7 @@ private fun WidgetConfigScreen(
     mine: List<Preset>,
     builtIn: List<Preset>,
     initial: List<String>,
+    note: String,
     onSave: (List<String>) -> Unit,
     onCancel: () -> Unit,
 ) {
@@ -161,6 +169,16 @@ private fun WidgetConfigScreen(
             fontFamily = JetBrainsMono,
             fontSize = 12.sp,
         )
+        if (note.isNotEmpty()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = note,
+                color = colors.greenFaint,
+                fontFamily = JetBrainsMono,
+                fontSize = 10.sp,
+                lineHeight = 14.sp,
+            )
+        }
         Spacer(Modifier.height(12.dp))
 
         LazyColumn(

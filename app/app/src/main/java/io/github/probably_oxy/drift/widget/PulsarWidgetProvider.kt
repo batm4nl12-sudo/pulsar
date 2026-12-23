@@ -3,6 +3,7 @@ package io.github.probably_oxy.drift.widget
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 
 /**
@@ -10,6 +11,12 @@ import android.os.Bundle
  * its (half-hourly) refresh. All the drawing is in [PulsarWidget].
  */
 class PulsarWidgetProvider : AppWidgetProvider() {
+
+    /** After this app is updated (0.6.27-pulsar) redraw the widgets at once, with the new version's layouts. */
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) PulsarWidget.refresh(context)
+    }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         PulsarWidget.update(context, appWidgetManager, appWidgetIds)

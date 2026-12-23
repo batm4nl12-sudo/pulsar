@@ -15,15 +15,59 @@ class WidgetPlanTest {
 
     private val six = listOf("a", "b", "c", "d", "e", "f")
 
+    // 0.6.27-pulsar: the compact row is the default; only a height of two cells or more shows two rows.
     @Test
     fun heightDecidesHowManyRowsOfMixButtonsShow() {
-        assertEquals(0, WidgetPlan.mixRows(0))
-        assertEquals(0, WidgetPlan.mixRows(49))
-        assertEquals(1, WidgetPlan.mixRows(50))
+        assertEquals(1, WidgetPlan.mixRows(0))
+        assertEquals(1, WidgetPlan.mixRows(40))
         assertEquals(1, WidgetPlan.mixRows(93))
         assertEquals(1, WidgetPlan.mixRows(164))
         assertEquals(2, WidgetPlan.mixRows(165))
         assertEquals(2, WidgetPlan.mixRows(700))
+    }
+
+    @Test
+    fun theHeightIsTheNumberThatMatchesHowThePhoneIsHeld() {
+        assertEquals(93, WidgetPlan.heightDp(46, 93, false))
+        assertEquals(46, WidgetPlan.heightDp(46, 93, true))
+        assertEquals(199, WidgetPlan.heightDp(199, 199, false))
+        assertEquals(93, WidgetPlan.heightDp(0, 93, true))
+        assertEquals(93, WidgetPlan.heightDp(93, 0, false))
+        assertEquals(0, WidgetPlan.heightDp(0, 0, false))
+    }
+
+    @Test
+    fun theWidthIsTheNumberThatMatchesHowThePhoneIsHeld() {
+        assertEquals(292, WidgetPlan.widthDp(292, 560, false))
+        assertEquals(560, WidgetPlan.widthDp(292, 560, true))
+        assertEquals(250, WidgetPlan.widthDp(250, 0, true))
+        assertEquals(0, WidgetPlan.widthDp(0, 0, true))
+    }
+
+    @Test
+    fun aLauncherThatReportsLittleStillGetsTheCompactRowAndATallOneKeepsTwoRows() {
+        // Some launchers report only the widget's declared minimum (250 x 40 dp) for a one-cell widget.
+        assertEquals(1, WidgetPlan.mixRows(WidgetPlan.heightDp(40, 40, false)))
+        assertEquals(1, WidgetPlan.mixRows(WidgetPlan.heightDp(0, 0, false)))
+        // A widget two cells tall is about 200 dp in portrait (and about 107 dp when the phone lies on its side).
+        assertEquals(2, WidgetPlan.mixRows(WidgetPlan.heightDp(107, 199, false)))
+        assertEquals(1, WidgetPlan.mixRows(WidgetPlan.heightDp(107, 199, true)))
+    }
+
+    @Test
+    fun theSizeNoteSaysWhatTheLauncherReportedAndWhichLayoutThatGives() {
+        assertEquals(
+            "Launcher size (dp): min 250x40, max 292x93. Layout: compact",
+            WidgetPlan.sizeNote(250, 40, 292, 93, 1),
+        )
+        assertEquals(
+            "Launcher size (dp): min 0x0, max 0x0. Layout: compact",
+            WidgetPlan.sizeNote(0, 0, 0, 0, 1),
+        )
+        assertEquals(
+            "Launcher size (dp): min 292x199, max 292x199. Layout: two rows",
+            WidgetPlan.sizeNote(292, 199, 292, 199, 2),
+        )
     }
 
     @Test

@@ -20,15 +20,19 @@ internal data class WidgetPlayState(
     val subtitle: String? = null,
 )
 
+/** A widget's size in dp as the launcher reported it, for the way the phone is held; 0 = not reported (0.6.27-pulsar). */
+internal data class WidgetSize(val widthDp: Int, val heightDp: Int)
+
 internal object WidgetPlan {
     /** Mix buttons one widget can hold, and how many of them sit in a row of the two-row layout. */
     const val MAX_MIXES = 6
     const val PER_ROW = 3
 
-    // 0.6.26-pulsar: one row is the compact layout (all six buttons, small) and starts as soon as the
-    // widget is one cell tall; two rows (three buttons each) start where they always did.
-    /** Widget height (dp) from which one / two rows of mix buttons fit under the player strip. */
-    const val ONE_ROW_MIN_DP = 50
+    // 0.6.26-pulsar: one row is the compact layout (all six buttons, small); two rows (three buttons each)
+    // start where they always did. 0.6.27-pulsar: the compact row is the default (every widget shorter than
+    // two cells, and every widget whose height the launcher did not report), so there is no height below
+    // which the widget falls back to the player strip alone any more.
+    /** Widget height (dp) from which two rows of mix buttons fit under the player strip. */
     const val TWO_ROWS_MIN_DP = 165
 
     /** Label sizes (sp) tried on the compact row, largest first. */
@@ -37,12 +41,28 @@ internal object WidgetPlan {
     /** The mixes a new widget starts with (those that exist); the setup screen changes them. */
     val DEFAULT_MIXES: List<String> = listOf("Deep Sleep", "Focus Field", "Cabin Fire", "The Rainy Cafe")
 
-    /** Rows of mix buttons a widget of this height shows; 0 = the player strip alone. */
-    fun mixRows(heightDp: Int): Int = when {
-        heightDp >= TWO_ROWS_MIN_DP -> 2
-        heightDp >= ONE_ROW_MIN_DP -> 1
-        else -> 0
+    /** Rows of mix buttons a widget of this height shows: 1 = the compact row (also for an unknown height), 2 = two rows. */
+    fun mixRows(heightDp: Int): Int = if (heightDp >= TWO_ROWS_MIN_DP) 2 else 1
+
+    // 0.6.27-pulsar: the size a launcher reports. It gives a widget's size for both ways up, so the taller
+    // height and the narrower width are the portrait ones. A number it left out (0) is ignored.
+
+    /** The widget's height (dp) as the phone is held now: the taller number in portrait, the shorter in landscape; 0 = unknown. */
+    fun heightDp(minHeight: Int, maxHeight: Int, landscape: Boolean): Int {
+        val known = listOf(minHeight, maxHeight).filter { it > 0 }
+        return (if (landscape) known.minOrNull() else known.maxOrNull()) ?: 0
     }
+
+    /** The widget's width (dp) as the phone is held now: the narrower number in portrait, the wider in landscape; 0 = unknown. */
+    fun widthDp(minWidth: Int, maxWidth: Int, landscape: Boolean): Int {
+        val known = listOf(minWidth, maxWidth).filter { it > 0 }
+        return (if (landscape) known.maxOrNull() else known.minOrNull()) ?: 0
+    }
+
+    /** One line for the setup screen: the four numbers the launcher reported and the layout they give. */
+    fun sizeNote(minWidth: Int, minHeight: Int, maxWidth: Int, maxHeight: Int, rows: Int): String =
+        "Launcher size (dp): min ${minWidth}x$minHeight, max ${maxWidth}x$maxHeight. Layout: " +
+            (if (rows >= 2) "two rows" else "compact")
 
     /**
      * The mix names laid out over [rows] rows. One row (the compact layout) holds all of them, up to
@@ -145,6 +165,7 @@ internal object WidgetStore {
     private const val PREFS = "pulsar_widget"
     private const val KEY_LAST = "last_title"
     private const val KEY_MIXES = "mixes_"
+    private const val KEY_ERROR = "last_error"
     private const val SEP = "\n"
 
     private fun prefs(context: Context) =
@@ -169,6 +190,17 @@ internal object WidgetStore {
 
     fun forget(context: Context, widgetId: Int) {
         prefs(context).edit { remove(KEY_MIXES + widgetId) }
+    }
+
+    /** The last error from drawing a widget (a short text; 0.6.27-pulsar), for the setup screen; null when the last drawing worked. */
+    fun lastError(context: Context): String? = prefs(context).getString(KEY_ERROR, null)
+
+    fun saveError(context: Context, error: Throwable?) {
+        val text = error?.let { "${it.javaClass.simpleName}: ${it.message ?: ""}".take(160) }
+        if (text == lastError(context)) return
+        prefs(context).edit {
+            if (text == null) remove(KEY_ERROR) else putString(KEY_ERROR, text)
+        }
     }
 }
 
