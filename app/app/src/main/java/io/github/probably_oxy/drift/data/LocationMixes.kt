@@ -71,13 +71,15 @@ object LocationMixes {
             ),
         ),
         Seed(
-            "library", 1,
+            // Revision 2 (0.6.28-pulsar): a page turn now and then, from the new Pages sound.
+            "library", 2,
             Preset(
                 name = "The Library",
                 layers = listOf(
                     PresetLayer("lifesupport", null, 0.43f),
                     PresetLayer("pinknoise", null, 0.33f),
                     PresetLayer("cafe", null, 0.17f),
+                    PresetLayer("pages", "normal", 0.60f),
                 ),
             ),
         ),

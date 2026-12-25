@@ -85,6 +85,10 @@ object AudioFiles {
         "gulls" to listOf(R.raw.aud_gulls_0, R.raw.aud_gulls_1, R.raw.aud_gulls_2, R.raw.aud_gulls_3),
         "cafe" to listOf(R.raw.aud_cafe_0, R.raw.aud_cafe_1, R.raw.aud_cafe_2),
         "cups" to listOf(R.raw.aud_cups_0, R.raw.aud_cups_1, R.raw.aud_cups_2, R.raw.aud_cups_3),
+        "pages" to listOf(
+            R.raw.aud_pages_0, R.raw.aud_pages_1, R.raw.aud_pages_2,
+            R.raw.aud_pages_3, R.raw.aud_pages_4, R.raw.aud_pages_5,
+        ),
 
     )
 

@@ -347,6 +347,21 @@ private val ICON_DRAWERS: Map<String, IconDrawer> = mapOf(
         line(22.5f, 5.2f, 21f, 7.2f)
     },
 
+    // Pages - an open book with a line or two of text on each page
+    "pages" to {
+        path {
+            moveTo24(12f, 7f); quadTo24(8f, 4.5f, 3f, 5.5f); lineTo24(3f, 18f); quadTo24(8f, 17f, 12f, 19.5f)
+        }
+        path {
+            moveTo24(12f, 7f); quadTo24(16f, 4.5f, 21f, 5.5f); lineTo24(21f, 18f); quadTo24(16f, 17f, 12f, 19.5f)
+        }
+        line(12f, 7f, 12f, 19.5f)
+        line(5.5f, 9f, 9.5f, 9.8f)
+        line(5.5f, 12.2f, 9.5f, 13f)
+        line(14.5f, 9.8f, 18.5f, 9f)
+        line(14.5f, 13f, 18.5f, 12.2f)
+    },
+
     // Pulsar - a pulse profile: a tall sharp pulse, a smaller one, a flat baseline
     "pulsar" to {
         path {

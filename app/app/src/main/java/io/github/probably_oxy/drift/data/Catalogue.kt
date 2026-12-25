@@ -48,6 +48,17 @@ package io.github.probably_oxy.drift.data
  * add a random silence between clips; each sound has its own lengths, chosen so that NORM
  * plays about two thirds of the time and RARE about a third. The steady beds (Brook, Rain,
  * Ocean, Cafe, the noises and hums) get none: a silence there would sound like a dropout.
+ *
+ * 0.6.28-pulsar: Pages, six synthesised clips of single events (page turns, a double flip,
+ * paper being shifted), for listening to a voice with a quiet room behind it. It plays like
+ * Cups: BUSY / NORM / RARE with the same gaps, NORM by default. Every event starts at least
+ * 1.8 s after the start of its clip (after a break the mixer fades a clip in over 1.5 s) and
+ * ends at least 4.5 s before the end (the last 4.5 s of a clip fade out), so none is cut.
+ * Stored at its final level (trim 1): the loudest page turn peaks at -6 dBFS and reaches
+ * about -22 LUFS momentary, a little under birds and gulls, since a page is a softer sound
+ * than a call. Paper itself is made of many tiny clicks, so each turn is a dense run of short
+ * damped clicks (rising while the page lifts, densest as it swishes through the air), a band
+ * of noise that sweeps upward, and a low thump when the page lands, in a small room.
  */
 object Catalogue {
 
@@ -279,6 +290,27 @@ object Catalogue {
                 ),
             ),
             defaultVariantId = "normal",
+        ),
+
+        Sound(
+            id = "pages", name = "Pages", description = "Pages turning in a quiet room",
+            type = SoundType.REC, license = original, segmentCount = 6,
+            variants = listOf(
+                Variant(
+                    "busy", "BUSY", kind = VariantKind.FREQUENCY,
+                    minGapMs = 0L, maxGapMs = 0L,
+                ),
+                Variant(
+                    "normal", "NORM", kind = VariantKind.FREQUENCY,
+                    minGapMs = 8_000L, maxGapMs = 25_000L,
+                ),
+                Variant(
+                    "rare", "RARE", kind = VariantKind.FREQUENCY,
+                    minGapMs = 20_000L, maxGapMs = 90_000L,
+                ),
+            ),
+            defaultVariantId = "normal",
+            // 0.6.28-pulsar: synthesised, stored at its final level (see the note at the top)
         ),
 
         // ── REC: space ───────────────────────────────────────────────────

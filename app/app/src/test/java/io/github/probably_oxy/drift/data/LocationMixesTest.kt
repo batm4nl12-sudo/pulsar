@@ -83,4 +83,12 @@ class LocationMixesTest {
         val kept = LocationMixes.merge(listOf(edited), record)
         assertEquals(listOf(edited), kept.presets)
     }
+
+    /** 0.6.28-pulsar: The Library is revision 2 and turns a page now and then (the NORM clips of Pages). */
+    @Test
+    fun theLibraryTurnsAPageNowAndThen() {
+        val library = LocationMixes.all.first { it.key == "library" }
+        assertEquals(2, library.rev)
+        assertEquals("normal", library.preset.layers.first { it.soundId == "pages" }.variantId)
+    }
 }

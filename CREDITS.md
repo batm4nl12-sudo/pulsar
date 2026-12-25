@@ -73,8 +73,9 @@ domain. Credited as a courtesy.
 isochronic stand-ins) and, since 0.6.18, Ocean Waves, Leaves, Birdsong, Seagulls, Cafe and
 Cups are original, computer-synthesised audio made for Pulsar (not recordings). Since 0.6.22
 so is the Pulsar sound: three pulse trains at the spin periods of the pulsars PSR B1919+21,
-Vela and Crab (made up with a computer, not recordings of radio data). They are covered by
-the same licence as the source repository.
+Vela and Crab (made up with a computer, not recordings of radio data). Since 0.6.28 so is Pages:
+page turns and paper rustling built from computer-made paper clicks, air and thumps (not
+recordings). They are covered by the same licence as the source repository.
 
 Forest, Warp, and Radio Chatter are scaffolded in the catalogue but ship without
 audio yet; they arrive with a later synthesis pass. When added they will be

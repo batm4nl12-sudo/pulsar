@@ -94,4 +94,26 @@ class CatalogueTest {
             }
         }
     }
+
+    /** 0.6.28-pulsar: Pages is a sound of single events like Cups: six clips, the three breaks, NORM by default. */
+    @Test
+    fun pagesIsAnEventSoundThatPlaysWithBreaksByDefault() {
+        val pages = Catalogue.byId("pages")
+        assertNotNull("pages missing", pages)
+        assertEquals(6, pages!!.segmentCount)
+        assertEquals(listOf("busy", "normal", "rare"), pages.variants.map { it.id })
+        assertTrue(pages.variants.all { it.kind == VariantKind.FREQUENCY })
+        assertEquals("normal", pages.defaultVariantId)
+        assertEquals(1f, pages.gainTrim, 0f)
+    }
+
+    /** The speech mix has to stay a bed under a voice: three quiet layers, no tone and no brainwave band. */
+    @Test
+    fun listeningRoomIsAQuietBedWithoutTonesOrBrainwaves() {
+        val mix = PresetLibrary.builtIn.firstOrNull { it.name == "Listening Room" }
+        assertNotNull("Listening Room missing", mix)
+        assertEquals(listOf("brownnoise", "pinknoise", "pages"), mix!!.layers.map { it.soundId })
+        assertEquals("rare", mix.layers.first { it.soundId == "pages" }.variantId)
+        assertTrue(mix.layers.all { it.volume <= 0.35f })
+    }
 }

@@ -22,6 +22,15 @@ package io.github.probably_oxy.drift.data
  *
  * Neutron Star (0.6.22) is levelled the same way and sits a little under the middle,
  * like the other space mixes (the hum underneath counts for less than its level says).
+ *
+ * Listening Room (0.6.28-pulsar) is the one mix that is quiet on purpose: it is a bed under a
+ * voice (a podcast, an audiobook), about 9 dB below the others (-32 LUFS against about -23).
+ * It is mostly brown noise with a little pink: speech falls away steeply above 1 kHz and pink
+ * noise does not, so pink at the same loudness covers the s and sh of a voice. Measured with
+ * a voice at -16 LUFS, the quietest band between 250 Hz and 5.8 kHz stays 4.9 dB above this
+ * bed, against 1.5 dB above a pink bed of the same loudness. The page turns are RARE (about
+ * one a minute) and about 12 dB above the bed in the 2-4 kHz band where they live. Raise the
+ * layers in the mixer if the bed is too faint where you listen.
  */
 object PresetLibrary {
     val builtIn: List<Preset> = listOf(
@@ -169,6 +178,14 @@ object PresetLibrary {
                 PresetLayer("pulsar", "slow", 0.45f),
                 PresetLayer("lifesupport", null, 0.55f),
                 PresetLayer("brownnoise", null, 0.24f),
+            ),
+        ),
+        Preset(
+            name = "Listening Room", blurb = "Soft hush under a voice, pages now and then",
+            layers = listOf(
+                PresetLayer("brownnoise", null, 0.15f),
+                PresetLayer("pinknoise", null, 0.09f),
+                PresetLayer("pages", "rare", 0.32f),
             ),
         ),
     )

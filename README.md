@@ -41,7 +41,7 @@ lands. Full attribution is in [CREDITS.md](CREDITS.md).
   trim and random breaks. Found a great free recording? The in-app *Suggest*
   link opens a GitHub issue form for adding it to the built-in sounds.
 - Each layer crossfades between segments so it never audibly loops.
-- Random breaks: Seagulls, Birdsong, Thunder, Cups, Thruster, Space Whale, Fireplace,
+- Random breaks: Seagulls, Birdsong, Thunder, Cups, Pages, Thruster, Space Whale, Fireplace,
   Wind, Leaves, Crickets and your imported sounds can play continuously or with
   randomised silent gaps between clips (BUSY / NORM / RARE). On the built-in
   sounds, picking BUSY during a gap brings the sound back at once.
